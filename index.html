@@ -125,6 +125,7 @@ footer a{color:var(--cyan);text-decoration:none;word-break:break-all}
     radial-gradient(800px 420px at -10% 0, rgba(34,211,238,.18), transparent 60%),
     linear-gradient(180deg,var(--bg2),var(--bg) 320px)}
 #pinGate.show{display:flex}
+html.locked .wrap{visibility:hidden}
 .pin-card{text-align:center;max-width:320px;width:100%}
 .pin-card h2{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
 .pin-card h2 .neon{color:var(--pink)} .pin-card h2 .cyan{color:var(--cyan)}
@@ -157,7 +158,7 @@ footer a{color:var(--cyan);text-decoration:none;word-break:break-all}
   var gate=document.getElementById("pinGate");
   function unlocked(){try{return localStorage.getItem(KEY)===HASH;}catch(e){return false;}}
   if(unlocked())return;
-  document.querySelector(".wrap").style.visibility="hidden";
+  document.documentElement.classList.add("locked");
   gate.classList.add("show");
   var pin="",dots=document.querySelectorAll("#pinDots i"),card=document.getElementById("pinCard");
   function draw(){dots.forEach(function(d,i){d.classList.toggle("on",i<pin.length);});}
@@ -168,7 +169,7 @@ footer a{color:var(--cyan);text-decoration:none;word-break:break-all}
       if(hex===HASH){
         try{localStorage.setItem(KEY,HASH);}catch(e){}
         gate.classList.remove("show");
-        document.querySelector(".wrap").style.visibility="";
+        document.documentElement.classList.remove("locked");
       }else{
         card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
         pin="";draw();
