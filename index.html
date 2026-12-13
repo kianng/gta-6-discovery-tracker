@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GTA 6 Discovery Tracker</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Tick off GTA 6 secrets, loot, references and underwater discoveries as you play. Progress syncs across devices.">
+<meta name="description" content="Map of GTA 6 secrets, loot, references and underwater discoveries — tick them off as you play. Progress syncs across devices.">
 <meta name="theme-color" content="#0b0e1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,12 +17,18 @@
   --bg:#0b0e1a; --bg2:#11162a; --card:#151b33; --card2:#1a2140;
   --text:#f2f4ff; --muted:#9aa3c7; --line:#262f52;
   --pink:#ff2e88; --cyan:#22d3ee; --gold:#ffc857; --red:#ff4d5e; --green:#34d399;
+  --blue:#4f8cff;
+  --water1:#0a1a33; --water2:#0d2b4d; --land:#1d2a4a; --land-edge:#3b5a8f;
+  --swamp:rgba(52,211,153,.16); --mount:#2c3d63;
   --shadow:0 10px 30px rgba(0,0,0,.35);
 }
 html[data-theme="light"]{
   --bg:#f4f1fb; --bg2:#ece7f8; --card:#ffffff; --card2:#f7f4ff;
   --text:#181c33; --muted:#5b6285; --line:#ddd6f2;
   --pink:#d81b6c; --cyan:#0284c7; --gold:#b45309; --red:#dc2626; --green:#059669;
+  --blue:#2563eb;
+  --water1:#bfe3f5; --water2:#8ec9ec; --land:#f2e8cf; --land-edge:#c9a86a;
+  --swamp:rgba(5,150,105,.18); --mount:#d8c9a3;
   --shadow:0 10px 30px rgba(80,60,160,.12);
 }
 *{box-sizing:border-box}
@@ -31,93 +37,157 @@ body{
   margin:0; color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   background:
-    radial-gradient(900px 420px at 85% -80px, rgba(255,46,136,.22), transparent 60%),
-    radial-gradient(800px 420px at -10% 0, rgba(34,211,238,.18), transparent 60%),
+    radial-gradient(900px 420px at 85% -80px, rgba(255,46,136,.20), transparent 60%),
+    radial-gradient(800px 420px at -10% 0, rgba(34,211,238,.16), transparent 60%),
     linear-gradient(180deg,var(--bg2),var(--bg) 320px);
   min-height:100vh;
 }
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-h1{margin:0;font-size:clamp(28px,7vw,44px);line-height:1.02;letter-spacing:-.02em}
-h1 .neon{color:var(--pink);text-shadow:0 0 18px rgba(255,46,136,.45)}
+.wrap{max-width:920px;margin:0 auto;padding:14px 12px 44px}
+header{display:flex;align-items:center;gap:10px}
+h1{margin:0;font-size:clamp(21px,5.4vw,30px);letter-spacing:-.02em;flex:1;min-width:0}
+h1 .neon{color:var(--pink);text-shadow:0 0 16px rgba(255,46,136,.45)}
 h1 .cyan{color:var(--cyan)}
-.sub{color:var(--muted);margin:8px 0 0;font-size:15px}
 .icon-btn{
-  flex:0 0 auto;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);
-  background:var(--card);color:var(--text);font-size:19px;cursor:pointer;box-shadow:var(--shadow)
+  flex:0 0 auto;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-size:18px;cursor:pointer;box-shadow:var(--shadow)
 }
-.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:16px;box-shadow:var(--shadow)}
-.progress-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:560px){.progress-grid{grid-template-columns:1fr}}
-.progress-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:7px}
-.progress-label strong{color:var(--text);font-size:15px}
-.bar{height:10px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.progress-line{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}
+.progress-line strong{color:var(--text);white-space:nowrap}
+.bar{flex:1;height:9px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
 .bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .35s ease}
-.bar.avail>i{background:linear-gradient(90deg,var(--green),var(--cyan))}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
-.label:first-child{margin-top:0}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chapter-row{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--muted)}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
 .seg button,.chip,.btn{
   border:1px solid var(--line);background:var(--card2);color:var(--text);
-  padding:9px 13px;border-radius:99px;font-size:14px;cursor:pointer;min-height:40px
+  padding:8px 12px;border-radius:99px;font-size:13.5px;cursor:pointer;min-height:38px;white-space:nowrap
 }
+.seg button{padding:7px 11px;min-height:36px}
 .seg button[aria-pressed="true"],.chip[aria-pressed="true"]{
   background:linear-gradient(90deg,var(--pink),#8b5cf6);border-color:transparent;color:#fff;font-weight:650
 }
 .btn.primary{background:linear-gradient(90deg,var(--pink),#8b5cf6);border-color:transparent;color:#fff;font-weight:650}
 .btn.danger{color:var(--red)}
+.chip-row{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chip-row::-webkit-scrollbar{display:none}
+.chip .n{opacity:.75;font-size:12px;margin-left:4px}
+.filter-row{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
 input[type="search"],input[type="password"],input[type="text"]{
-  width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);
-  background:var(--bg2);color:var(--text);font-size:16px;outline:none
+  padding:10px 13px;border-radius:99px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-size:16px;outline:none
 }
 input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.2)}
+#search{flex:1;min-width:130px}
+
+/* ---------- map ---------- */
+.map-shell{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:var(--water1)}
+#map{display:block;width:100%;height:min(64vh,640px);min-height:380px;touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+.map-label{font-size:3.1px;font-weight:700;letter-spacing:.14em;fill:var(--muted);text-anchor:middle;pointer-events:none;text-transform:uppercase;opacity:.85}
+.map-label.big{font-size:3.8px}
+.pin{cursor:pointer}
+.pin .halo{fill:transparent}
+.pin .body{stroke:#fff;stroke-width:.45}
+html[data-theme="light"] .pin .body{stroke:#fff}
+.pin .check{fill:#fff;font-size:2.5px;font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin .miss-ring{fill:none;stroke:var(--red);stroke-width:.55;stroke-dasharray:1.1 .8}
+.pin .new-dot{fill:var(--gold);stroke:#1a1200;stroke-width:.25}
+.pin.done{opacity:.55}
+.pin.later{opacity:.32}
+.pin.dim{opacity:.14}
+.pin.selected .body{stroke:#fff;stroke-width:.9}
+.map-tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.map-tools button{
+  width:42px;height:42px;border-radius:13px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-size:20px;cursor:pointer;box-shadow:var(--shadow);opacity:.94
+}
+.legend{
+  position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 12px;
+  background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);
+  border-radius:13px;padding:8px 11px;font-size:12px;color:var(--muted);backdrop-filter:blur(4px)
+}
+.map-count{
+  position:absolute;left:10px;top:10px;background:color-mix(in srgb,var(--card) 88%,transparent);
+  border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:12.5px;color:var(--muted);backdrop-filter:blur(4px)
+}
+.map-count strong{color:var(--text)}
+
+/* ---------- list ---------- */
+h2.section{font-size:17px;margin:22px 2px 6px;letter-spacing:-.01em}
+h2.section .n{color:var(--muted);font-size:13px;font-weight:500}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.row-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);
+  color:var(--text);padding:11px 12px;cursor:pointer;font-size:15px;min-height:50px}
+.row-item:last-child{border-bottom:none}
+.row-item:active{background:var(--card2)}
+.row-item .pin-dot{flex:0 0 auto;width:13px;height:13px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.row-item .rname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-item.done .rname{text-decoration:line-through;text-decoration-color:var(--green);text-decoration-thickness:2px;opacity:.65}
+.row-item.later{opacity:.5}
+.badge{font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.chapter{color:var(--cyan);border-color:rgba(34,211,238,.4)}
+.badge.missable{color:#fff;background:var(--red);border-color:transparent}
+.badge.new{color:#1a1200;background:var(--gold);border-color:transparent}
+.row-tick{flex:0 0 auto;width:34px;height:34px;border-radius:11px;border:2px solid var(--line);background:var(--bg2);
+  display:grid;place-content:center;font-size:19px;color:#fff;cursor:pointer}
+.row-tick.on{background:linear-gradient(135deg,var(--green),var(--cyan));border-color:transparent}
+.empty{text-align:center;color:var(--muted);padding:36px 16px}
+.loading{text-align:center;color:var(--muted);padding:40px 0}
+
+/* ---------- bottom sheet ---------- */
+#backdrop{position:fixed;inset:0;background:rgba(4,6,16,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+#backdrop.show{opacity:1;pointer-events:auto}
+#sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:640px;margin:0 auto;
+  background:var(--card);border:1px solid var(--line);border-bottom:none;border-radius:24px 24px 0 0;
+  padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.45);
+  transform:translateY(105%);transition:transform .28s ease;max-height:78vh;overflow-y:auto
+}
+#sheet.show{transform:translateY(0)}
+.grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:2px auto 12px}
+#sheet h3{margin:0;font-size:21px;letter-spacing:-.01em;padding-right:36px}
+.sheet-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.loc{font-size:15px;margin-top:10px}
+.detail{color:var(--muted);font-size:14.5px;line-height:1.55;margin-top:5px}
+.reward{font-size:15px;margin-top:9px;color:var(--gold)}
+.reward::before{content:"◆ ";font-size:11px}
+.source{font-size:13px;color:var(--cyan);text-decoration:none}
+.sheet-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card2);color:var(--text);font-size:17px;cursor:pointer}
+.big-tick{width:100%;margin-top:16px;padding:16px;border-radius:16px;border:1px solid var(--line);
+  background:var(--card2);color:var(--text);font-size:17px;font-weight:700;cursor:pointer;min-height:56px}
+.big-tick.on{background:linear-gradient(90deg,var(--green),var(--cyan));border-color:transparent;color:#fff}
+#sheetNote{width:100%;margin-top:10px;border-radius:14px}
+
+/* ---------- counters / settings ---------- */
+details.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:16px;box-shadow:var(--shadow)}
+details.panel summary{padding:15px 16px;font-weight:650;cursor:pointer;list-style:none}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary::after{content:"▸";float:right;color:var(--muted)}
+details.panel[open] summary::after{content:"▾"}
+.details-body{padding:0 16px 16px}
+h3.subsection{font-size:13px;color:var(--muted);margin:14px 0 8px;letter-spacing:.06em;text-transform:uppercase}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.counters{grid-template-columns:1fr}}
+.counter{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:11px 13px}
+.counter .name{font-weight:620;font-size:15px}
+.counter .target{color:var(--muted);font-size:12px;margin-top:2px}
+.stepper{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.stepper button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:19px;cursor:pointer}
+.stepper input{width:56px;padding:9px 4px;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:16px}
+.stepper .max{color:var(--muted);font-size:13px}
 .sync-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 #syncStatus{font-size:14px;color:var(--muted)}
 #syncStatus.ok{color:var(--green)} #syncStatus.warn{color:var(--gold)} #syncStatus.err{color:var(--red)}
 #syncPanel{display:none} #syncPanel.open{display:block}
 #syncPanel ol{margin:8px 0 12px;padding-left:22px;color:var(--muted);line-height:1.55;font-size:14px}
 #syncPanel a{color:var(--cyan)}
+#tokenInput{width:100%;border-radius:14px}
 .note-small{font-size:13px;color:var(--muted);line-height:1.5}
-h2.section{font-size:20px;margin:26px 2px 4px;letter-spacing:-.01em}
-h3.subsection{font-size:14px;color:var(--muted);margin:18px 2px 8px;letter-spacing:.06em;text-transform:uppercase}
-.counters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:640px){.counters{grid-template-columns:1fr}}
-.counter{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.counter .name{font-weight:620;font-size:15px}
-.counter .target{color:var(--muted);font-size:12px;margin-top:2px}
-.stepper{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-.stepper button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:19px;cursor:pointer}
-.stepper input{width:58px;padding:9px 4px;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:16px}
-.stepper .max{color:var(--muted);font-size:13px}
-.card{
-  display:flex;gap:13px;background:var(--card);border:1px solid var(--line);
-  border-radius:18px;padding:15px;margin-top:10px;box-shadow:var(--shadow)
-}
-.card.later{opacity:.52}
-.card.done{border-color:rgba(52,211,153,.45)}
-.tick{flex:0 0 auto;padding-top:2px}
-.tick input{appearance:none;-webkit-appearance:none;width:34px;height:34px;border-radius:11px;border:2px solid var(--line);background:var(--bg2);cursor:pointer;display:grid;place-content:center;margin:0}
-.tick input:checked{background:linear-gradient(135deg,var(--green),var(--cyan));border-color:transparent}
-.tick input:checked::after{content:"✓";color:#fff;font-size:21px;font-weight:800;line-height:1}
-.card-main{flex:1;min-width:0}
-.card-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.card h3{margin:0;font-size:17px;letter-spacing:-.01em}
-.card.done h3{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--green)}
-.badge{font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-.badge.chapter{color:var(--cyan);border-color:rgba(34,211,238,.4)}
-.badge.missable{color:#fff;background:var(--red);border-color:transparent}
-.badge.new{color:#1a1200;background:var(--gold);border-color:transparent}
-.loc{color:var(--text);font-size:14px;margin-top:6px}
-.detail{color:var(--muted);font-size:14px;line-height:1.5;margin-top:4px}
-.reward{font-size:14px;margin-top:7px;color:var(--gold)}
-.reward::before{content:"◆ ";font-size:11px}
-.card .note{margin-top:10px;padding:9px 11px;font-size:14px;border-radius:11px}
-.source{font-size:13px;color:var(--cyan);text-decoration:none}
-.empty{text-align:center;color:var(--muted);padding:42px 16px}
-footer{margin-top:36px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.7;text-align:center}
 footer a{color:var(--cyan);text-decoration:none;word-break:break-all}
-.loading{text-align:center;color:var(--muted);padding:48px 0}
 
 /* PIN gate */
 #pinGate{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;padding:20px;
@@ -201,90 +271,173 @@ html.locked .wrap{visibility:hidden}
 
 <div class="wrap">
   <header>
-    <div>
-      <h1><span class="neon">GTA 6</span> <span class="cyan">Discovery</span><br>Tracker</h1>
-      <p class="sub">Secrets, loot, references &amp; underwater finds — tick them off as you play.</p>
-    </div>
+    <h1><span class="neon">GTA 6</span> <span class="cyan">Discovery</span> Tracker</h1>
     <button class="icon-btn" id="themeBtn" aria-label="Toggle dark / light theme" title="Dark / light">◐</button>
   </header>
 
-  <section class="panel" aria-label="Progress">
-    <div class="progress-grid">
-      <div>
-        <div class="progress-label"><span>Overall</span><strong id="overallText">–</strong></div>
-        <div class="bar"><i id="overallBar"></i></div>
-      </div>
-      <div>
-        <div class="progress-label"><span id="availLabel">Available now</span><strong id="availText">–</strong></div>
-        <div class="bar avail"><i id="availBar"></i></div>
-      </div>
-    </div>
-    <div class="sync-line" style="margin-top:14px">
-      <span id="syncStatus">Not set up</span>
-      <div class="row">
-        <button class="btn" id="syncToggleBtn">Set up sync</button>
-        <button class="btn" id="exportBtn">Export</button>
-        <button class="btn" id="importBtn">Import</button>
-        <input type="file" id="importFile" accept="application/json,.json" hidden>
-      </div>
-    </div>
-    <div id="syncPanel">
-      <p class="label" style="margin-top:16px">Sync across devices (GitHub)</p>
-      <ol>
-        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> and create a fine-grained token.</li>
-        <li>Repository access: <strong>Only select repositories</strong> → <strong>gta-6-discovery-tracker</strong>.</li>
-        <li>Permissions: <strong>Contents = Read and write</strong>. Generate, copy, and paste it below — once per device.</li>
-      </ol>
-      <input type="password" id="tokenInput" placeholder="Paste token (github_pat_…)" autocomplete="off" autocapitalize="none" spellcheck="false">
-      <p class="note-small">The token is stored only in this browser and sent only to api.github.com. Progress syncs to <code>progress.json</code> on the repo's <code>progress</code> branch. It is never included in exports.</p>
-      <div class="row">
-        <button class="btn primary" id="saveTokenBtn">Save &amp; sync</button>
-        <button class="btn danger" id="disconnectBtn">Disconnect</button>
-      </div>
-    </div>
-  </section>
+  <div class="progress-line">
+    <strong id="overallText">–</strong>
+    <div class="bar"><i id="overallBar"></i></div>
+    <span id="availText">–</span>
+  </div>
 
-  <section class="panel" aria-label="Controls">
-    <p class="label">I'm on chapter</p>
+  <div class="chapter-row">
+    <span>I'm on</span>
     <div class="seg" id="chapterSeg" role="group" aria-label="Current chapter"></div>
-    <p class="label">View</p>
-    <div class="seg" id="viewSeg" role="group" aria-label="View">
-      <button data-view="category" aria-pressed="true">By category</button>
-      <button data-view="chapter" aria-pressed="false">By chapter</button>
-    </div>
-    <p class="label">Search</p>
-    <input type="search" id="search" placeholder="Search finds, places, rewards…" autocomplete="off">
-    <p class="label">Show</p>
-    <div class="row" id="statusFilters"></div>
-    <p class="label">Category</p>
-    <div class="row" id="categoryFilters"></div>
-  </section>
+  </div>
 
-  <h2 class="section">Counters</h2>
-  <h3 class="subsection">WAiNK — any 100 of 108 for 100%</h3>
-  <div class="counters" id="wainkCounters"></div>
-  <h3 class="subsection">Discovery Log</h3>
-  <div class="counters" id="logCounters"></div>
+  <div class="chip-row" id="areaChips" role="group" aria-label="Areas"></div>
+
+  <div class="map-shell">
+    <svg id="map" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="application" aria-label="Map of Leonida with discovery pins">
+      <defs>
+        <linearGradient id="water" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style="stop-color:var(--water2)"/>
+          <stop offset="1" style="stop-color:var(--water1)"/>
+        </linearGradient>
+        <radialGradient id="cityGlow">
+          <stop offset="0" stop-color="#ff2e88" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#ff2e88" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="townGlow">
+          <stop offset="0" stop-color="#ffc857" stop-opacity=".30"/>
+          <stop offset="1" stop-color="#ffc857" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g id="mapWorld">
+        <rect x="-40" y="-40" width="180" height="180" fill="url(#water)"/>
+        <!-- mainland Leonida -->
+        <path d="M18,15 C26,10 40,8 52,8.5 C64,9 73,9.5 77,13 C81,17 82,24 81.5,32
+                 C81,40 84,45 85.5,51 C87,57 85.5,63 81,67.5 C77,71.5 71,72.5 64,72.8
+                 C54,73.2 44,73 37,70.5 C31,68.5 27,63 24.5,57 C22.5,52 21.5,47 20.8,41
+                 C20,34 18.5,24 18,15 Z"
+              style="fill:var(--land);stroke:var(--land-edge)" stroke-width=".7" stroke-linejoin="round"/>
+        <!-- Grassrivers swamp -->
+        <ellipse cx="42" cy="57" rx="11" ry="9" style="fill:var(--swamp)"/>
+        <path d="M33,53 q4,-2 8,0 q4,2 8,0 M32,59 q4,-2 8,0 q4,2 8,0 M35,64 q4,-2 8,0 q4,2 7,0"
+              fill="none" stroke="#34d399" stroke-opacity=".35" stroke-width=".5" stroke-linecap="round"/>
+        <!-- Mount Kalaga range -->
+        <g style="fill:var(--mount);stroke:var(--land-edge)" stroke-width=".4" stroke-linejoin="round">
+          <path d="M31,24 L37,14 L43,24 Z"/>
+          <path d="M39,25 L46,13 L53,25 Z"/>
+          <path d="M48,24 L54,15.5 L60,24 Z"/>
+          <path d="M24,26 L29,18.5 L34,26 Z"/>
+        </g>
+        <!-- Lake Tallaloko -->
+        <ellipse cx="61" cy="23" rx="5.2" ry="3.1" fill="url(#water)" style="stroke:var(--land-edge)" stroke-width=".4"/>
+        <!-- city glows -->
+        <circle cx="80" cy="57" r="10" fill="url(#cityGlow)"/>
+        <circle cx="26" cy="50" r="7.5" fill="url(#townGlow)"/>
+        <circle cx="55" cy="35" r="6" fill="url(#townGlow)"/>
+        <!-- roads -->
+        <g fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width=".55" stroke-linecap="round">
+          <path d="M79,16 C80,30 82,44 80,57 C78,66 70,71 60,72"/>
+          <path d="M25,34 C24,44 25,54 30,63 C36,70 46,72 58,72"/>
+          <path d="M26,50 C38,47 52,45 66,48 C72,50 77,53 80,57"/>
+          <path d="M44,50 C45,40 48,30 52,20"/>
+          <path d="M58,72 C57,78 55,81 52,84 C47,87.5 41,90 35,92"/>
+        </g>
+        <!-- Hyde Island + the Keys chain -->
+        <g style="fill:var(--land);stroke:var(--land-edge)" stroke-width=".55">
+          <ellipse cx="11" cy="63" rx="3.4" ry="2.4" transform="rotate(-18 11 63)"/>
+          <ellipse cx="69" cy="75.5" rx="3.6" ry="1.7" transform="rotate(24 69 75.5)"/>
+          <ellipse cx="63" cy="78.5" rx="3.8" ry="1.8" transform="rotate(24 63 78.5)"/>
+          <ellipse cx="57" cy="81" rx="4" ry="1.9" transform="rotate(24 57 81)"/>
+          <ellipse cx="51" cy="83.5" rx="3.8" ry="1.8" transform="rotate(24 51 83.5)"/>
+          <ellipse cx="45" cy="86" rx="3.6" ry="1.7" transform="rotate(24 45 86)"/>
+          <ellipse cx="39" cy="88.5" rx="3.4" ry="1.6" transform="rotate(24 39 88.5)"/>
+          <ellipse cx="33.5" cy="91" rx="3.2" ry="1.5" transform="rotate(24 33.5 91)"/>
+        </g>
+        <!-- area labels -->
+        <g>
+          <text class="map-label" x="46" y="11.5">Mount Kalaga</text>
+          <text class="map-label" x="55" y="44.5">Ambrosia</text>
+          <text class="map-label big" x="79" y="43">Vice City</text>
+          <text class="map-label" x="24.5" y="35">Port Gellhorn</text>
+          <text class="map-label" x="41" y="69.5">Grassrivers</text>
+          <text class="map-label" x="11" y="40">Kelly Co.</text>
+          <text class="map-label" x="47" y="93.5">Leonida Keys</text>
+          <text class="map-label" x="72" y="97.5">Mariana County</text>
+        </g>
+        <g id="pins"></g>
+      </g>
+    </svg>
+    <div class="map-count" id="mapCount">Loading…</div>
+    <div class="map-tools">
+      <button id="zoomIn" aria-label="Zoom in">+</button>
+      <button id="zoomOut" aria-label="Zoom out">−</button>
+      <button id="zoomReset" aria-label="Reset map view" style="font-size:16px">⌂</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="filter-row">
+    <button class="chip" id="availToggle" aria-pressed="true">Available now</button>
+    <button class="chip" id="hideDoneToggle" aria-pressed="false">Hide done</button>
+    <span id="categoryFilters" style="display:contents"></span>
+    <input type="search" id="search" placeholder="Search…" autocomplete="off" aria-label="Search finds">
+  </div>
 
   <main id="list"><div class="loading">Loading discoveries…</div></main>
 
-  <section class="panel" aria-label="Danger zone">
-    <div class="row" style="justify-content:space-between">
-      <span class="note-small">Progress saves on this device instantly, and syncs when set up.</span>
-      <button class="btn danger" id="resetBtn">Reset progress</button>
+  <details class="panel" id="countersPanel">
+    <summary>Counters — WAiNK &amp; Discovery Log</summary>
+    <div class="details-body">
+      <h3 class="subsection">WAiNK — any 100 of 108 for 100%</h3>
+      <div class="counters" id="wainkCounters"></div>
+      <h3 class="subsection">Discovery Log</h3>
+      <div class="counters" id="logCounters"></div>
     </div>
-  </section>
+  </details>
+
+  <details class="panel" id="settingsPanel">
+    <summary>Sync &amp; settings</summary>
+    <div class="details-body">
+      <div class="sync-line">
+        <span id="syncStatus">Not set up</span>
+        <div class="row">
+          <button class="btn" id="syncToggleBtn">Set up sync</button>
+          <button class="btn" id="exportBtn">Export</button>
+          <button class="btn" id="importBtn">Import</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <div id="syncPanel">
+        <ol>
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> and create a fine-grained token.</li>
+          <li>Repository access: <strong>Only select repositories</strong> → <strong>gta-6-discovery-tracker</strong>.</li>
+          <li>Permissions: <strong>Contents = Read and write</strong>. Generate, copy, and paste it below — once per device.</li>
+        </ol>
+        <input type="password" id="tokenInput" placeholder="Paste token (github_pat_…)" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <p class="note-small">The token is stored only in this browser and sent only to api.github.com. Progress syncs to <code>progress.json</code> on the repo's <code>progress</code> branch. It is never included in exports.</p>
+        <div class="row">
+          <button class="btn primary" id="saveTokenBtn">Save &amp; sync</button>
+          <button class="btn danger" id="disconnectBtn">Disconnect</button>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        <span class="note-small">Progress saves on this device instantly, and syncs when set up.</span>
+        <button class="btn danger" id="resetBtn">Reset progress</button>
+      </div>
+    </div>
+  </details>
 
   <footer>
     <div id="updatedLine">Updated – · checks weekly for newly verified discoveries</div>
-    <div>
-      Sources:
-      <a href="https://gta6art.com/gta-6-easter-eggs" target="_blank" rel="noopener">gta6art.com/gta-6-easter-eggs</a> ·
-      <a href="https://www.powerpyx.com/gta-6-all-underwater-discoveries-locations" target="_blank" rel="noopener">powerpyx.com/gta-6-all-underwater-discoveries-locations</a> ·
-      <a href="https://sixthstar.net/guides/gta-6-waink-guide/" target="_blank" rel="noopener">sixthstar.net/guides/gta-6-waink-guide</a>
+    <div>Pin positions are area-level, not exact GPS. Sources:
+      <a href="https://gta6art.com/gta-6-easter-eggs" target="_blank" rel="noopener">gta6art</a> ·
+      <a href="https://www.powerpyx.com/gta-6-all-underwater-discoveries-locations" target="_blank" rel="noopener">PowerPyx</a> ·
+      <a href="https://sixthstar.net/guides/gta-6-waink-guide/" target="_blank" rel="noopener">Sixth Star</a>
     </div>
   </footer>
 </div>
+
+<div id="backdrop"></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-label="Discovery details">
+  <div class="grab"></div>
+  <button class="sheet-close" id="sheetClose" aria-label="Close">✕</button>
+  <div id="sheetBody"></div>
+</section>
 
 <script>
 "use strict";
@@ -341,14 +494,23 @@ var REF_API="https://api.github.com/repos/"+REPO+"/git/ref/heads/main";
 var REFS_API="https://api.github.com/repos/"+REPO+"/git/refs";
 
 var CATEGORIES=[
-  {key:"secrets",label:"Biggest Secrets"},
-  {key:"loot",label:"Unique Loot & Useful Finds"},
-  {key:"references",label:"References & Weird Encounters"},
-  {key:"underwater",label:"Underwater Discoveries"}
+  {key:"secrets",label:"Secrets",color:"var(--pink)",hex:"#ff2e88"},
+  {key:"loot",label:"Loot",color:"var(--gold)",hex:"#ffc857"},
+  {key:"references",label:"References",color:"var(--cyan)",hex:"#22d3ee"},
+  {key:"underwater",label:"Underwater",color:"var(--blue)",hex:"#4f8cff"}
 ];
+var AREAS=["Vice City","Leonida Keys","Port Gellhorn","Grassrivers","Ambrosia",
+           "Mount Kalaga","Mariana County","Kelly County","Statewide"];
+var AREA_BOUNDS={
+  "Vice City":[66,40,96,74],"Leonida Keys":[26,66,74,97],
+  "Port Gellhorn":[8,32,40,70],"Grassrivers":[26,38,58,74],
+  "Ambrosia":[38,20,74,50],"Mount Kalaga":[24,4,72,34],
+  "Mariana County":[4,60,98,101],"Kelly County":[2,36,26,80],
+  "Statewide":[4,4,97,101]
+};
 var CHAPTERS=[
-  {v:"1",label:"1"},{v:"2",label:"2"},{v:"3",label:"3"},{v:"4",label:"4"},{v:"5",label:"5"},
-  {v:"post-story",label:"Post-story"}
+  {v:"1",label:"Ch 1"},{v:"2",label:"2"},{v:"3",label:"3"},{v:"4",label:"4"},{v:"5",label:"5"},
+  {v:"post-story",label:"Post"}
 ];
 var COUNTERS=[
   {key:"waink-landmarks",label:"Landmarks",max:31,group:"waink"},
@@ -361,12 +523,15 @@ var COUNTERS=[
   {key:"log-animals",label:"Animals",max:255,target:100,group:"log"}
 ];
 
-var items=[], state=loadLocal(), view="category", statusFilter="all", categoryFilter="all", query="";
+var items=[], state=loadLocal();
+var availOnly=true, hideDone=false, categoryFilter="all", areaFilter="all", query="";
+var selectedSlug=null;
 var remoteSha=null, pushTimer=null, syncing=false;
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function catOf(item){return CATEGORIES.filter(function(c){return c.key===item.category;})[0]||CATEGORIES[0];}
 function loadLocal(){
   try{return migrateState(JSON.parse(localStorage.getItem(LS_KEY)||"null"));}
   catch(e){return emptyState();}
@@ -393,7 +558,7 @@ function chapterBadge(item){
 }
 function changed(){saveLocal();schedulePush();}
 
-/* ---------- sync ---------- */
+/* ---------- sync (unchanged behavior) ---------- */
 function setSync(text,cls){
   var el=$("syncStatus");el.textContent=text;el.className=cls||"";
   $("syncToggleBtn").textContent=token()?"Sync settings":"Set up sync";
@@ -418,11 +583,9 @@ function pullRemote(){
       return r.json().then(function(j){
         remoteSha=j.sha||null;
         var remote=migrateState(JSON.parse(base64ToUtf8(j.content||"")));
-        var before=JSON.stringify(state);
         state=mergeStates(state,remote);
         saveLocal();renderAll();
         if(JSON.stringify(state)!==JSON.stringify(remote))return pushRemote(false);
-        if(before!==JSON.stringify(state))renderAll();
         setSync("Synced ✓","ok");
       });
     })
@@ -436,7 +599,7 @@ function createProgressBranch(){
         body:JSON.stringify({ref:"refs/heads/progress",sha:j.object.sha})});
     })
     .then(function(r){
-      if(r.ok||r.status===422)return; /* 422 = branch already exists */
+      if(r.ok||r.status===422)return;
       throw new Error("HTTP "+r.status);
     });
 }
@@ -451,8 +614,6 @@ function pushRemote(isRetry){
   if(!token()){setSync("Not set up");return Promise.resolve();}
   if(syncing&&!isRetry){schedulePush();return Promise.resolve();}
   syncing=true;setSync("Syncing…");
-  /* Always GET + merge before PUT so a stale device can't clobber newer
-     progress from another device (a matching sha alone wouldn't stop that). */
   var ensureSha=fetch(API+"?ref=progress",{headers:ghHeaders(),cache:"no-store"})
     .then(function(r){
       if(r.status===404){remoteSha=null;return null;}
@@ -472,7 +633,6 @@ function pushRemote(isRetry){
       setSync("Synced ✓","ok");
     });
     if(r.status===409&&!isRetry){
-      /* sha conflict: re-GET, merge, re-PUT once */
       return fetch(API+"?ref=progress",{headers:ghHeaders(),cache:"no-store"})
         .then(function(gr){if(!gr.ok)throw new Error("HTTP "+gr.status);return gr.json();})
         .then(function(j){
@@ -484,7 +644,6 @@ function pushRemote(isRetry){
         });
     }
     if((r.status===404||r.status===422)&&!isRetry){
-      /* progress branch likely doesn't exist yet: create it, then PUT */
       return createProgressBranch().then(function(){
         remoteSha=null;syncing=false;return pushRemote(true);
       });
@@ -507,6 +666,132 @@ function handleSyncError(e){
 window.addEventListener("online",function(){if(token())pullRemote();});
 window.addEventListener("offline",function(){if(token())setSync("Offline – saved locally","warn");});
 
+/* ---------- filters ---------- */
+function matches(item,ignoreArea){
+  if(categoryFilter!=="all"&&item.category!==categoryFilter)return false;
+  if(availOnly&&!availableNow(item))return false;
+  if(hideDone&&isDone(item.slug))return false;
+  if(!ignoreArea&&areaFilter!=="all"&&item.area!==areaFilter)return false;
+  if(query){
+    var hay=(item.name+" "+(item.location||"")+" "+(item.detail||"")+" "+
+             (item.reward||"")+" "+(item.county||"")+" "+(item.area||"")+" "+item.category).toLowerCase();
+    if(hay.indexOf(query)===-1)return false;
+  }
+  return true;
+}
+
+/* ---------- map view (pan / zoom) ---------- */
+var view={x:0,y:0,w:100};
+function mapAspect(){
+  var r=$("map").getBoundingClientRect();
+  return r.height>0?r.width/r.height:1;
+}
+function clampView(){
+  view.w=Math.max(20,Math.min(118,view.w));
+  var h=view.w/mapAspect();
+  view.x=Math.max(-18,Math.min(100-view.w+18,view.x));
+  view.y=Math.max(-14,Math.min(100-h+14,view.y));
+}
+function applyView(){
+  clampView();
+  var h=view.w/mapAspect();
+  $("map").setAttribute("viewBox",view.x+" "+view.y+" "+view.w+" "+h);
+  var s=Math.max(.5,Math.min(1.15,view.w/100));
+  document.querySelectorAll(".pin").forEach(function(p){
+    p.setAttribute("transform","translate("+p.getAttribute("data-x")+" "+p.getAttribute("data-y")+") scale("+s+")");
+  });
+}
+function zoomAt(cx,cy,factor){
+  var r=$("map").getBoundingClientRect(),h=view.w/mapAspect();
+  var mx=view.x+(cx-r.left)/r.width*view.w;
+  var my=view.y+(cy-r.top)/r.height*h;
+  var nw=Math.max(20,Math.min(118,view.w*factor));
+  var nh=nw/mapAspect();
+  view.x=mx-(cx-r.left)/r.width*nw;
+  view.y=my-(cy-r.top)/r.height*nh;
+  view.w=nw;
+  applyView();
+}
+var animId=null;
+function flyTo(bounds){
+  var bw=bounds[2]-bounds[0],bh=bounds[3]-bounds[1];
+  var targetW=Math.max(bw,bh*mapAspect())*1.06;
+  var target={w:targetW,
+              x:(bounds[0]+bounds[2])/2-targetW/2,
+              y:(bounds[1]+bounds[3])/2-(targetW/mapAspect())/2};
+  var start={x:view.x,y:view.y,w:view.w},t0=performance.now();
+  cancelAnimationFrame(animId);
+  function step(t){
+    var k=Math.min(1,(t-t0)/380),e=1-Math.pow(1-k,3);
+    view.x=start.x+(target.x-start.x)*e;
+    view.y=start.y+(target.y-start.y)*e;
+    view.w=start.w+(target.w-start.w)*e;
+    applyView();
+    if(k<1)animId=requestAnimationFrame(step);
+  }
+  animId=requestAnimationFrame(step);
+}
+function initMapGestures(){
+  var svg=$("map"),pointers={},dragMoved=0,lastPinch=0,downAt=0;
+  svg.addEventListener("pointerdown",function(e){
+    pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    dragMoved=0;downAt=Date.now();
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener("pointermove",function(e){
+    var p=pointers[e.pointerId];
+    if(!p)return;
+    var ids=Object.keys(pointers);
+    if(ids.length===2){
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+      var a=pointers[ids[0]],b=pointers[ids[1]];
+      var dist=Math.hypot(a.x-b.x,a.y-b.y);
+      if(lastPinch>0&&dist>0){
+        zoomAt((a.x+b.x)/2,(a.y+b.y)/2,lastPinch/dist);
+      }
+      lastPinch=dist;dragMoved=99;
+      return;
+    }
+    var dx=e.clientX-p.x,dy=e.clientY-p.y;
+    dragMoved+=Math.abs(dx)+Math.abs(dy);
+    pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    if(dragMoved>4){
+      var r=svg.getBoundingClientRect();
+      view.x-=dx/r.width*view.w;
+      view.y-=dy/r.height*(view.w/mapAspect());
+      applyView();
+    }
+  });
+  function endPointer(e){
+    var wasTap=dragMoved<=6&&Date.now()-downAt<600&&Object.keys(pointers).length===1;
+    delete pointers[e.pointerId];
+    if(Object.keys(pointers).length<2)lastPinch=0;
+    if(wasTap){
+      var pin=e.target.closest?e.target.closest(".pin"):null;
+      if(pin)openSheet(pin.getAttribute("data-slug"));
+    }
+  }
+  svg.addEventListener("pointerup",endPointer);
+  svg.addEventListener("pointercancel",function(e){
+    delete pointers[e.pointerId];lastPinch=0;
+  });
+  svg.addEventListener("wheel",function(e){
+    e.preventDefault();
+    zoomAt(e.clientX,e.clientY,e.deltaY>0?1.14:0.88);
+  },{passive:false});
+  $("zoomIn").addEventListener("click",function(){
+    var r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,0.72);
+  });
+  $("zoomOut").addEventListener("click",function(){
+    var r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.38);
+  });
+  $("zoomReset").addEventListener("click",function(){
+    areaFilter="all";renderAreaChips();renderPins();renderList();
+    flyTo([0,0,100,100]);
+  });
+  window.addEventListener("resize",applyView);
+}
+
 /* ---------- rendering ---------- */
 function renderProgress(){
   var total=items.length,done=items.filter(function(i){return isDone(i.slug);}).length;
@@ -514,25 +799,93 @@ function renderProgress(){
   var availDone=avail.filter(function(i){return isDone(i.slug);}).length;
   $("overallText").textContent=done+" / "+total;
   $("overallBar").style.width=(total?Math.round(done/total*100):0)+"%";
-  var chLabel=state.chapter.v==="post-story"?"post-story":"Chapter "+state.chapter.v;
-  $("availLabel").textContent="Available now ("+chLabel+")";
-  $("availText").textContent=availDone+" / "+avail.length;
-  $("availBar").style.width=(avail.length?Math.round(availDone/avail.length*100):0)+"%";
+  var chLabel=state.chapter.v==="post-story"?"post-story":"Ch "+state.chapter.v;
+  $("availText").textContent=availDone+" / "+avail.length+" available ("+chLabel+")";
 }
 function renderChapters(){
   $("chapterSeg").innerHTML=CHAPTERS.map(function(c){
     return '<button data-chapter="'+c.v+'" aria-pressed="'+(state.chapter.v===c.v)+'">'+c.label+"</button>";
   }).join("");
 }
+function renderAreaChips(){
+  var html='<button class="chip" data-area="all" aria-pressed="'+(areaFilter==="all")+'">All Leonida</button>';
+  AREAS.forEach(function(area){
+    var inArea=items.filter(function(i){return i.area===area;});
+    if(!inArea.length)return;
+    var done=inArea.filter(function(i){return isDone(i.slug);}).length;
+    html+='<button class="chip" data-area="'+esc(area)+'" aria-pressed="'+(areaFilter===area)+'">'+
+      esc(area)+'<span class="n">'+done+"/"+inArea.length+"</span></button>";
+  });
+  $("areaChips").innerHTML=html;
+}
 function renderFilters(){
-  var statuses=[["all","All"],["available","Available now"],["todo","To do"],["done","Done"]];
-  $("statusFilters").innerHTML=statuses.map(function(s){
-    return '<button class="chip" data-status="'+s[0]+'" aria-pressed="'+(statusFilter===s[0])+'">'+s[1]+"</button>";
-  }).join("");
-  var cats=[{key:"all",label:"All categories"}].concat(CATEGORIES);
+  $("availToggle").setAttribute("aria-pressed",String(availOnly));
+  $("hideDoneToggle").setAttribute("aria-pressed",String(hideDone));
+  var cats=[{key:"all",label:"All"}].concat(CATEGORIES);
   $("categoryFilters").innerHTML=cats.map(function(c){
-    return '<button class="chip" data-category="'+c.key+'" aria-pressed="'+(categoryFilter===c.key)+'">'+esc(c.label)+"</button>";
+    var dot=c.hex?'<span class="dot" style="background:'+c.hex+'"></span>':"";
+    return '<button class="chip" data-category="'+c.key+'" aria-pressed="'+(categoryFilter===c.key)+'">'+dot+esc(c.label)+"</button>";
   }).join("");
+  $("legend").innerHTML=CATEGORIES.map(function(c){
+    return '<span><span class="dot" style="background:'+c.hex+'"></span>'+esc(c.label)+"</span>";
+  }).join("")+'<span style="color:var(--red)">◌ missable</span>';
+}
+function renderPins(){
+  var shown=0;
+  var html=items.map(function(item){
+    if(typeof item.x!=="number"||typeof item.y!=="number")return "";
+    if(!matches(item,true))return "";
+    shown++;
+    var done=isDone(item.slug),later=!availableNow(item);
+    var dim=areaFilter!=="all"&&item.area!==areaFilter;
+    var cls="pin"+(done?" done":"")+(later?" later":"")+(dim?" dim":"")+
+            (item.slug===selectedSlug?" selected":"");
+    var r=item.category==="underwater"?1.45:1.75;
+    var inner='<circle class="halo" r="3.4"></circle>';
+    if(item.missable)inner+='<circle class="miss-ring" r="'+(r+0.85)+'"></circle>';
+    inner+='<circle class="body" r="'+r+'" fill="'+catOf(item).hex+'"></circle>';
+    if(done)inner+='<text class="check" y="0.1">✓</text>';
+    if(item.isNew&&!done)inner+='<circle class="new-dot" cx="'+(r*0.85)+'" cy="'+(-r*0.85)+'" r="0.75"></circle>';
+    return '<g class="'+cls+'" data-slug="'+esc(item.slug)+'" data-x="'+item.x+'" data-y="'+item.y+
+      '" transform="translate('+item.x+" "+item.y+')"><title>'+esc(item.name)+"</title>"+inner+"</g>";
+  }).join("");
+  $("pins").innerHTML=html;
+  var inArea=areaFilter==="all"?shown:items.filter(function(i){return matches(i);}).length;
+  $("mapCount").innerHTML="<strong>"+inArea+"</strong> pin"+(inArea===1?"":"s")+
+    (areaFilter!=="all"?" in "+esc(areaFilter):" on the map")+" · tap one";
+  applyView();
+}
+function rowHtml(item){
+  var done=isDone(item.slug),later=!availableNow(item);
+  var badges='<span class="badge chapter">'+esc(chapterBadge(item))+"</span>";
+  if(item.missable)badges+='<span class="badge missable">Missable</span>';
+  if(item.isNew&&!done)badges+='<span class="badge new">New</span>';
+  return '<div class="row-item'+(done?" done":"")+(later?" later":"")+'" data-open="'+esc(item.slug)+'" role="button" tabindex="0">'+
+    '<span class="pin-dot" style="background:'+catOf(item).hex+'"></span>'+
+    '<span class="rname">'+esc(item.name)+"</span>"+badges+
+    '<span class="row-tick'+(done?" on":"")+'" data-tick="'+esc(item.slug)+'" role="checkbox" aria-checked="'+done+
+      '" aria-label="Mark '+esc(item.name)+' done">'+(done?"✓":"")+"</span></div>";
+}
+function renderList(){
+  var visible=items.filter(function(i){return matches(i);});
+  if(!visible.length){
+    $("list").innerHTML='<div class="empty">Nothing matches. Try clearing the search or filters.</div>';
+    return;
+  }
+  var areas=areaFilter==="all"?AREAS:[areaFilter];
+  var html="";
+  areas.forEach(function(area){
+    var inArea=visible.filter(function(i){return i.area===area;});
+    if(!inArea.length)return;
+    var done=inArea.filter(function(i){return isDone(i.slug);}).length;
+    html+='<h2 class="section">'+esc(area)+' <span class="n">'+done+" / "+inArea.length+"</span></h2>"+
+      '<div class="rows">'+inArea.map(rowHtml).join("")+"</div>";
+  });
+  var noArea=visible.filter(function(i){return AREAS.indexOf(i.area)===-1;});
+  if(noArea.length){
+    html+='<h2 class="section">Elsewhere</h2><div class="rows">'+noArea.map(rowHtml).join("")+"</div>";
+  }
+  $("list").innerHTML=html;
 }
 function renderCounters(){
   ["waink","log"].forEach(function(group){
@@ -549,97 +902,88 @@ function renderCounters(){
       }).join("");
   });
 }
-function matches(item){
-  if(categoryFilter!=="all"&&item.category!==categoryFilter)return false;
-  if(statusFilter==="available"&&!availableNow(item))return false;
-  if(statusFilter==="todo"&&isDone(item.slug))return false;
-  if(statusFilter==="done"&&!isDone(item.slug))return false;
-  if(query){
-    var hay=(item.name+" "+(item.location||"")+" "+(item.detail||"")+" "+
-             (item.reward||"")+" "+(item.county||"")+" "+item.category).toLowerCase();
-    if(hay.indexOf(query)===-1)return false;
-  }
-  return true;
+function renderAll(){
+  renderProgress();renderChapters();renderAreaChips();renderFilters();
+  renderPins();renderList();renderCounters();
+  if(selectedSlug&&$("sheet").classList.contains("show"))renderSheet();
 }
-function cardHtml(item){
-  var done=isDone(item.slug),later=!availableNow(item);
-  var badges='<span class="badge chapter">'+esc(chapterBadge(item))+"</span>";
-  if(item.county)badges+='<span class="badge">'+esc(item.county)+"</span>";
+
+/* ---------- bottom sheet ---------- */
+function openSheet(slug){
+  selectedSlug=slug;
+  renderSheet();renderPins();
+  $("backdrop").classList.add("show");
+  $("sheet").classList.add("show");
+}
+function closeSheet(){
+  selectedSlug=null;
+  $("backdrop").classList.remove("show");
+  $("sheet").classList.remove("show");
+  renderPins();
+}
+function renderSheet(){
+  var item=items.filter(function(i){return i.slug===selectedSlug;})[0];
+  if(!item)return;
+  var done=isDone(item.slug);
+  var noteEl=$("sheetNote");
+  var noteVal=noteEl&&document.activeElement===noteEl?noteEl.value:noteOf(item.slug);
+  var badges='<span class="badge" style="color:'+catOf(item).hex+'">'+
+      '<span class="dot" style="background:'+catOf(item).hex+'"></span>'+esc(catOf(item).label)+"</span>"+
+    '<span class="badge">'+esc(item.area||"")+"</span>"+
+    '<span class="badge chapter">'+esc(chapterBadge(item))+"</span>";
   if(item.missable)badges+='<span class="badge missable">Missable</span>';
-  if(item.isNew)badges+='<span class="badge new">New</span>';
-  var source=item.sourceUrl?' · <a class="source" href="'+esc(item.sourceUrl)+
+  if(item.isNew&&!done)badges+='<span class="badge new">New</span>';
+  var source=item.sourceUrl?' <a class="source" href="'+esc(item.sourceUrl)+
     '" target="_blank" rel="noopener">Source ↗</a>':"";
-  return '<article class="card'+(done?" done":"")+(later?" later":"")+'">'+
-    '<label class="tick"><input type="checkbox" data-tick="'+esc(item.slug)+'"'+(done?" checked":"")+
-      ' aria-label="Mark '+esc(item.name)+' done"></label>'+
-    '<div class="card-main"><div class="card-top"><h3>'+esc(item.name)+"</h3>"+badges+"</div>"+
+  $("sheetBody").innerHTML=
+    "<h3>"+esc(item.name)+"</h3>"+
+    '<div class="sheet-badges">'+badges+"</div>"+
     (item.location?'<div class="loc">📍 '+esc(item.location)+"</div>":"")+
     (item.detail?'<div class="detail">'+esc(item.detail)+source+"</div>":
       (source?'<div class="detail">'+source+"</div>":""))+
     (item.reward?'<div class="reward">'+esc(item.reward)+"</div>":"")+
-    '<input class="note" type="text" placeholder="Add a note…" value="'+esc(noteOf(item.slug))+
-      '" data-note="'+esc(item.slug)+'" aria-label="Note for '+esc(item.name)+'">'+
-    "</div></article>";
+    '<button class="big-tick'+(done?" on":"")+'" id="sheetTick">'+
+      (done?"✓ Done — tap to undo":"Mark done")+"</button>"+
+    '<input id="sheetNote" type="text" placeholder="Add a note…" value="'+esc(noteVal)+
+      '" aria-label="Note for '+esc(item.name)+'">';
+  $("sheetTick").addEventListener("click",function(){
+    state.done[item.slug]={v:!isDone(item.slug),ts:Date.now()};
+    changed();renderAll();
+  });
+  $("sheetNote").addEventListener("input",function(){
+    state.notes[item.slug]={v:this.value,ts:Date.now()};
+    changed();
+  });
 }
-function groupHtml(title,groupItems,subtitle){
-  if(!groupItems.length)return "";
-  var done=groupItems.filter(function(i){return isDone(i.slug);}).length;
-  var html='<h2 class="section">'+esc(title)+' <span style="color:var(--muted);font-size:14px">'+
-    done+" / "+groupItems.length+"</span></h2>";
-  if(subtitle)html+='<p class="note-small" style="margin:2px 2px 0">'+esc(subtitle)+"</p>";
-  html+=groupItems.map(cardHtml).join("");
-  return html;
-}
-function renderList(){
-  var visible=items.filter(matches),html="";
-  if(view==="category"){
-    CATEGORIES.forEach(function(cat){
-      var inCat=visible.filter(function(i){return i.category===cat.key;});
-      if(cat.key==="underwater"&&inCat.length){
-        var done=inCat.filter(function(i){return isDone(i.slug);}).length;
-        html+='<h2 class="section">'+esc(cat.label)+' <span style="color:var(--muted);font-size:14px">'+
-          done+" / "+inCat.length+"</span></h2>";
-        var counties=[];
-        inCat.forEach(function(i){if(counties.indexOf(i.county)===-1)counties.push(i.county);});
-        counties.forEach(function(county){
-          var inCounty=inCat.filter(function(i){return i.county===county;});
-          html+='<h3 class="subsection">'+esc(county||"")+"</h3>"+inCounty.map(cardHtml).join("");
-        });
-      }else{
-        html+=groupHtml(cat.label,inCat);
-      }
-    });
-  }else{
-    CHAPTERS.forEach(function(c){
-      html+=groupHtml(c.v==="post-story"?"Post-story":"Chapter "+c.v,
-        visible.filter(function(i){return i.chapter===c.v;}));
-    });
-    html+=groupHtml("Any chapter",visible.filter(function(i){return i.chapter==="any";}));
-    html+=groupHtml("Chapter unconfirmed",
-      visible.filter(function(i){return i.chapter==="unconfirmed";}),
-      "No guide confirms a chapter gate for these yet — they may be reachable now.");
-    /* anything with an unexpected chapter value still shows up */
-    var known=CHAPTERS.map(function(c){return c.v;}).concat(["any","unconfirmed"]);
-    html+=groupHtml("Other",visible.filter(function(i){return known.indexOf(i.chapter)===-1;}));
-  }
-  $("list").innerHTML=html||'<div class="empty">Nothing matches. Try clearing the search or filters.</div>';
-}
-function renderAll(){renderProgress();renderChapters();renderFilters();renderCounters();renderList();}
+$("sheetClose").addEventListener("click",closeSheet);
+$("backdrop").addEventListener("click",closeSheet);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&selectedSlug)closeSheet();
+});
 
 /* ---------- events ---------- */
+function toggleDone(slug){
+  state.done[slug]={v:!isDone(slug),ts:Date.now()};
+  changed();renderAll();
+}
 document.addEventListener("click",function(e){
   var t=e.target;
+  var tick=t.closest("[data-tick]");
+  if(tick){e.stopPropagation();toggleDone(tick.getAttribute("data-tick"));return;}
+  var open=t.closest("[data-open]");
+  if(open){openSheet(open.getAttribute("data-open"));return;}
   var ch=t.closest("[data-chapter]");
   if(ch){state.chapter={v:ch.getAttribute("data-chapter"),ts:Date.now()};changed();renderAll();return;}
-  var vw=t.closest("[data-view]");
-  if(vw){view=vw.getAttribute("data-view");
-    document.querySelectorAll("[data-view]").forEach(function(b){
-      b.setAttribute("aria-pressed",String(b.getAttribute("data-view")===view));});
-    renderList();return;}
-  var st=t.closest("[data-status]");
-  if(st){statusFilter=st.getAttribute("data-status");renderFilters();renderList();return;}
+  var ar=t.closest("[data-area]");
+  if(ar){
+    var area=ar.getAttribute("data-area");
+    areaFilter=(areaFilter===area)?"all":area;
+    renderAreaChips();renderPins();renderList();
+    flyTo(areaFilter==="all"?[0,0,100,100]:(AREA_BOUNDS[areaFilter]||[0,0,100,100]));
+    return;
+  }
   var cf=t.closest("[data-category]");
-  if(cf){categoryFilter=cf.getAttribute("data-category");renderFilters();renderList();return;}
+  if(cf){categoryFilter=cf.getAttribute("data-category");renderFilters();renderPins();renderList();return;}
   var step=t.closest("[data-counter]");
   if(step){
     var key=step.getAttribute("data-counter");
@@ -648,12 +992,14 @@ document.addEventListener("click",function(e){
     state.counters[key]={v:next,ts:Date.now()};changed();renderCounters();return;
   }
 });
+$("availToggle").addEventListener("click",function(){
+  availOnly=!availOnly;renderFilters();renderPins();renderList();
+});
+$("hideDoneToggle").addEventListener("click",function(){
+  hideDone=!hideDone;renderFilters();renderPins();renderList();
+});
 document.addEventListener("change",function(e){
   var t=e.target;
-  if(t.matches("[data-tick]")){
-    state.done[t.getAttribute("data-tick")]={v:t.checked,ts:Date.now()};
-    changed();renderProgress();renderList();return;
-  }
   if(t.matches("[data-counter-input]")){
     var key=t.getAttribute("data-counter-input");
     var def=COUNTERS.filter(function(c){return c.key===key;})[0];
@@ -662,12 +1008,10 @@ document.addEventListener("change",function(e){
   }
 });
 document.addEventListener("input",function(e){
-  var t=e.target;
-  if(t.matches("[data-note]")){
-    state.notes[t.getAttribute("data-note")]={v:t.value,ts:Date.now()};
-    changed(); /* no re-render: keep focus in the note field */
+  if(e.target.id==="search"){
+    query=e.target.value.trim().toLowerCase();
+    renderPins();renderList();
   }
-  if(t.id==="search"){query=t.value.trim().toLowerCase();renderList();}
 });
 $("themeBtn").addEventListener("click",function(){
   var next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
@@ -730,8 +1074,10 @@ $("resetBtn").addEventListener("click",function(){
   var theme=savedTheme||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
   document.documentElement.setAttribute("data-theme",theme);
   document.querySelector('meta[name="theme-color"]').setAttribute("content",theme==="dark"?"#0b0e1a":"#f4f1fb");
-  saveLocal(); /* persist migrated format */
+  saveLocal();
   setSync(token()?"Syncing…":"Not set up");
+  initMapGestures();
+  applyView();
   fetch("data.json?v="+Date.now(),{cache:"no-store"})
     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
     .then(function(data){
@@ -743,7 +1089,8 @@ $("resetBtn").addEventListener("click",function(){
     })
     .catch(function(){
       $("list").innerHTML='<div class="empty">Couldn\'t load data.json. Check your connection and refresh.</div>';
-      renderProgress();renderChapters();renderFilters();renderCounters();
+      $("mapCount").textContent="Couldn't load discoveries";
+      renderProgress();renderChapters();renderAreaChips();renderFilters();renderCounters();
       if(token())pullRemote();
     });
 })();

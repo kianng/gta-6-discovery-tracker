@@ -3,8 +3,12 @@
 A tick-off tracker for GTA 6's great discoveries: 10 Biggest Secrets,
 10 Unique Loot & Useful Finds, 19 References & Weird Encounters, and all
 33 Underwater Discoveries — plus WAiNK and Discovery Log counters.
-Organized by category or by chapter, with search and filters, so you can
-check things off on your phone as you play.
+Map-first: a stylized map of Leonida with a pin for every find, grouped
+by area (Vice City, the Keys, Port Gellhorn, Grassrivers, Ambrosia,
+Mount Kalaga, and the underwater counties). Drag to pan, pinch or use
+the buttons to zoom, tap a pin for details and a big tick button, or tap
+an area chip to focus that part of the map. A compact by-area list sits
+below the map. Pin positions are area-level, not exact GPS.
 
 **Live:** https://kianng.github.io/gta-6-discovery-tracker/
 
@@ -14,7 +18,7 @@ check things off on your phone as you play.
   to your browser's `localStorage` (key `gta6-tracker-v1`). No account needed.
 - Progress is stored per browser/device by default. Use **Export** /
   **Import** to move it between devices as a JSON file.
-- For automatic sync across devices, use **Set up sync** in the page:
+- For automatic sync across devices, use **Sync & settings** → **Set up sync** in the page:
   create a fine-grained GitHub personal access token scoped to only this
   repository with **Contents = Read and write**, and paste it once per
   device. The token is stored only in that browser's `localStorage`

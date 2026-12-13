@@ -12,7 +12,10 @@
       "reward": "Tommy Vercetti's shirt + Malibu Zombie Bobber",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Statewide",
+      "x": 50,
+      "y": 47
     },
     {
       "slug": "ufo-abduction",
@@ -25,7 +28,10 @@
       "reward": "Trophy + permanent health, stamina, and Focus boosts",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Port Gellhorn",
+      "x": 17,
+      "y": 43
     },
     {
       "slug": "hyde-island-hunt",
@@ -38,7 +44,10 @@
       "reward": "Island Poacher FF-50 sniper + up to $30,000",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Kelly County",
+      "x": 11,
+      "y": 63
     },
     {
       "slug": "circles-of-hell",
@@ -51,7 +60,10 @@
       "reward": "Hellspawn Comshot 12 + permanent max-health boost",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Port Gellhorn",
+      "x": 27,
+      "y": 40
     },
     {
       "slug": "skunk-ape-hunt",
@@ -64,7 +76,10 @@
       "reward": "Up to $10,000 + Mister Mangrove tranquilizer rifle",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Grassrivers",
+      "x": 41,
+      "y": 59
     },
     {
       "slug": "four-horses-puzzle",
@@ -77,7 +92,10 @@
       "reward": "Tallaloko Knife + jewelry worth up to $67,200",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mount Kalaga",
+      "x": 59,
+      "y": 21
     },
     {
       "slug": "lighthouse-ghosts",
@@ -90,7 +108,10 @@
       "reward": "Cursed Knife",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 51,
+      "y": 85
     },
     {
       "slug": "marbelle-hotel",
@@ -103,7 +124,10 @@
       "reward": "Crowex watch, cash, and a collectible card",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Vice City",
+      "x": 75,
+      "y": 51
     },
     {
       "slug": "karkinos-crab",
@@ -116,7 +140,10 @@
       "reward": "Crabshack VF5 SMG + cash",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Grassrivers",
+      "x": 35,
+      "y": 65
     },
     {
       "slug": "cool-dog-rescue",
@@ -129,7 +156,10 @@
       "reward": "$1,218 + sunglasses",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 36,
+      "y": 91
     },
     {
       "slug": "scarface-motel-smg",
@@ -142,7 +172,10 @@
       "reward": "Little Friend W-10",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Vice City",
+      "x": 84,
+      "y": 61
     },
     {
       "slug": "martha-and-lyle",
@@ -155,7 +188,10 @@
       "reward": "Two unique handguns, the Vamos, and a cheat",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Ambrosia",
+      "x": 47,
+      "y": 37
     },
     {
       "slug": "capri-cops",
@@ -168,7 +204,10 @@
       "reward": "CPD Moreland 850 shotgun",
       "missable": true,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 61,
+      "y": 77
     },
     {
       "slug": "backyard-wrestling",
@@ -181,7 +220,10 @@
       "reward": "Luchador Mask",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Grassrivers",
+      "x": 44,
+      "y": 50
     },
     {
       "slug": "drunk-jimmy",
@@ -194,7 +236,10 @@
       "reward": "Arras Bullhead speargun",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 45,
+      "y": 87
     },
     {
       "slug": "christmas-house",
@@ -207,7 +252,10 @@
       "reward": "Scan the house, Rudolph Tao boat, and festive poodle (WAiNK entries)",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 56,
+      "y": 80
     },
     {
       "slug": "talking-parrot-stash",
@@ -220,7 +268,10 @@
       "reward": "~$1,500",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 53,
+      "y": 78
     },
     {
       "slug": "no-flushers",
@@ -233,7 +284,10 @@
       "reward": "Permanent stamina boost",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Statewide",
+      "x": 63,
+      "y": 44
     },
     {
       "slug": "mystery-box",
@@ -246,7 +300,10 @@
       "reward": "Permanent stamina boost",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 49,
+      "y": 81
     },
     {
       "slug": "crashed-glider",
@@ -259,7 +316,10 @@
       "reward": "Unique Turnt Nipper .38",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 58,
+      "y": 84
     },
     {
       "slug": "paul-walker-eclipse",
@@ -272,7 +332,10 @@
       "reward": "The car — Moses registers it free in Chapter 2",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Vice City",
+      "x": 78,
+      "y": 65
     },
     {
       "slug": "arthur-morgan-hat",
@@ -285,7 +348,10 @@
       "reward": "Arthur's hat",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Port Gellhorn",
+      "x": 29,
+      "y": 57
     },
     {
       "slug": "dexter-apartment",
@@ -298,7 +364,10 @@
       "reward": "Rooftop killer kit",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Vice City",
+      "x": 82,
+      "y": 55
     },
     {
       "slug": "easter-egg-nest",
@@ -311,7 +380,10 @@
       "reward": "Cutscene (first half of a car unlock)",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Grassrivers",
+      "x": 46,
+      "y": 45
     },
     {
       "slug": "red-hulk-farmer",
@@ -324,7 +396,10 @@
       "reward": "Kyle transforms",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Grassrivers",
+      "x": 39,
+      "y": 53
     },
     {
       "slug": "mario-luigi-hats",
@@ -337,7 +412,10 @@
       "reward": "Mario and Luigi caps",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Ambrosia",
+      "x": 51,
+      "y": 41
     },
     {
       "slug": "ghost-lady",
@@ -350,7 +428,10 @@
       "reward": "Ghost encounter",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mount Kalaga",
+      "x": 37,
+      "y": 25
     },
     {
       "slug": "exploding-whale",
@@ -363,7 +444,10 @@
       "reward": "Cocaine, wheelchair, meteorite fragment",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Port Gellhorn",
+      "x": 21,
+      "y": 61
     },
     {
       "slug": "san-andreas-house",
@@ -376,7 +460,10 @@
       "reward": "San Andreas callback house",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Ambrosia",
+      "x": 54,
+      "y": 33
     },
     {
       "slug": "michaels-boat",
@@ -389,7 +476,10 @@
       "reward": "GTA V callback",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 55,
+      "y": 83
     },
     {
       "slug": "liberty-city-memoir",
@@ -402,7 +492,10 @@
       "reward": "Liberty City memoir",
       "missable": true,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 59,
+      "y": 79
     },
     {
       "slug": "ocean-view-hotel",
@@ -415,7 +508,10 @@
       "reward": "Vice City callback",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Vice City",
+      "x": 85,
+      "y": 57
     },
     {
       "slug": "ufo-house",
@@ -428,7 +524,10 @@
       "reward": "Conspiracy garage",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Ambrosia",
+      "x": 57,
+      "y": 36
     },
     {
       "slug": "south-point-bunker",
@@ -441,7 +540,10 @@
       "reward": "Alien bunker",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 65,
+      "y": 73
     },
     {
       "slug": "pennywise-elevator",
@@ -454,7 +556,10 @@
       "reward": "Clown encounter",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Vice City",
+      "x": 82,
+      "y": 63
     },
     {
       "slug": "radio-tower-woman",
@@ -467,7 +572,10 @@
       "reward": "She reads his military record",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mount Kalaga",
+      "x": 45,
+      "y": 17
     },
     {
       "slug": "talking-cow-tootsie",
@@ -480,7 +588,10 @@
       "reward": "Random encounter",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Ambrosia",
+      "x": 52,
+      "y": 29
     },
     {
       "slug": "grayson-pet-cemetery",
@@ -493,7 +604,10 @@
       "reward": "Zombie-deer tattoo",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Ambrosia",
+      "x": 61,
+      "y": 31
     },
     {
       "slug": "capri-pentagram",
@@ -506,7 +620,10 @@
       "reward": "Demon apparition fight",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Leonida Keys",
+      "x": 64,
+      "y": 82
     },
     {
       "slug": "uw-burg-facility-1",
@@ -519,7 +636,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 87.4,
+      "y": 69.0
     },
     {
       "slug": "uw-wrecked-galleon",
@@ -532,7 +652,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 47.5,
+      "y": 89.3
     },
     {
       "slug": "uw-downed-private-jet",
@@ -545,7 +668,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 80.1,
+      "y": 95.1
     },
     {
       "slug": "uw-coral-farm",
@@ -558,7 +684,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 10.1,
+      "y": 74.5
     },
     {
       "slug": "uw-nuestra-senora-de-la-etica-laxa",
@@ -571,7 +700,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 28.5,
+      "y": 85.3
     },
     {
       "slug": "uw-nuestra-senora-de-la-noche",
@@ -584,7 +716,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 54.6,
+      "y": 94.4
     },
     {
       "slug": "uw-sunken-fishing-vessel",
@@ -597,7 +732,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 49.8,
+      "y": 96.4
     },
     {
       "slug": "uw-nuestra-senora-lujuriosa",
@@ -610,7 +748,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 31.8,
+      "y": 89.7
     },
     {
       "slug": "uw-urca-de-cinco-torres",
@@ -623,7 +764,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 26.4,
+      "y": 91.8
     },
     {
       "slug": "uw-wrecked-submarine",
@@ -636,7 +780,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 54.2,
+      "y": 90.2
     },
     {
       "slug": "uw-urca-de-santa-sierra",
@@ -649,7 +796,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 75.5,
+      "y": 94.2
     },
     {
       "slug": "uw-burg-facility-5",
@@ -662,7 +812,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 16.1,
+      "y": 83.4
     },
     {
       "slug": "uw-sunken-passenger-jet",
@@ -675,7 +828,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 74.9,
+      "y": 84.4
     },
     {
       "slug": "uw-old-shipwreck",
@@ -688,7 +844,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 87.4,
+      "y": 88.9
     },
     {
       "slug": "uw-submerged-fishing-boat",
@@ -701,7 +860,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 60.0,
+      "y": 90.7
     },
     {
       "slug": "uw-freighter-wreck",
@@ -714,7 +876,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 40.4,
+      "y": 85.1
     },
     {
       "slug": "uw-sunken-helicopter",
@@ -727,7 +892,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 26.2,
+      "y": 94.3
     },
     {
       "slug": "uw-wrecked-sailing-ship",
@@ -740,7 +908,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 38.6,
+      "y": 89.7
     },
     {
       "slug": "uw-sunken-yacht",
@@ -753,7 +924,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 75.6,
+      "y": 90.3
     },
     {
       "slug": "uw-sailboat-wreck",
@@ -766,7 +940,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 31.4,
+      "y": 95.7
     },
     {
       "slug": "uw-sunken-fighter-plane",
@@ -779,7 +956,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 67.9,
+      "y": 89.9
     },
     {
       "slug": "uw-nuestra-senora-del-ocio",
@@ -792,7 +972,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 88.9,
+      "y": 82.6
     },
     {
       "slug": "uw-underwater-hotel",
@@ -805,7 +988,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 69.2,
+      "y": 85.7
     },
     {
       "slug": "uw-trolley-car-reefs",
@@ -818,7 +1004,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 44.1,
+      "y": 96.6
     },
     {
       "slug": "uw-burg-facility-4",
@@ -831,7 +1020,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 15.7,
+      "y": 77.4
     },
     {
       "slug": "uw-leonida-bay-carcass",
@@ -844,7 +1036,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 63.5,
+      "y": 94.4
     },
     {
       "slug": "uw-bobcat-key-carcass",
@@ -857,7 +1052,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 67.7,
+      "y": 96.2
     },
     {
       "slug": "uw-aquatic-bones",
@@ -870,7 +1068,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 13.9,
+      "y": 66.0
     },
     {
       "slug": "uw-capri-sound-carcass",
@@ -883,7 +1084,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Mariana County",
+      "x": 18.5,
+      "y": 96.0
     },
     {
       "slug": "uw-burg-facility-3",
@@ -896,7 +1100,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Kelly County",
+      "x": 9,
+      "y": 47
     },
     {
       "slug": "uw-selfie-circle",
@@ -909,7 +1116,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Kelly County",
+      "x": 14,
+      "y": 71
     },
     {
       "slug": "uw-kraken-sculpture",
@@ -922,7 +1132,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Vice City",
+      "x": 91,
+      "y": 67
     },
     {
       "slug": "uw-burg-facility-2",
@@ -935,7 +1148,10 @@
       "reward": "Underwater Discovery",
       "missable": false,
       "isNew": false,
-      "sourceUrl": null
+      "sourceUrl": null,
+      "area": "Ambrosia",
+      "x": 67,
+      "y": 27
     }
   ]
 }
