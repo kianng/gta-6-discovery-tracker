@@ -80,38 +80,42 @@ input[type="search"],input[type="password"],input[type="text"]{
 input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.2)}
 #search{flex:1;min-width:130px}
 
-/* ---------- map ---------- */
-.map-shell{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:var(--water1);user-select:none;-webkit-user-select:none}
-#map{display:block;width:100%;height:min(64vh,640px);min-height:380px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* ---------- map (real Leonida tiles, gtadb.org CC BY 4.0) ---------- */
+.map-shell{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#79a6c8;user-select:none;-webkit-user-select:none}
+#map{position:relative;display:block;width:100%;height:min(68vh,680px);min-height:420px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
 #map:active{cursor:grabbing}
-.map-label{font-size:3.1px;font-weight:700;letter-spacing:.14em;fill:var(--muted);text-anchor:middle;pointer-events:none;text-transform:uppercase;opacity:.9;paint-order:stroke;stroke:var(--water1);stroke-width:.6px;stroke-linejoin:round}
-.map-label.big{font-size:3.8px}
-.pin{cursor:pointer}
-.pin .halo{fill:transparent}
-.pin .body{stroke:#fff;stroke-width:.45}
-html[data-theme="light"] .pin .body{stroke:#fff}
-.pin .check{fill:#fff;font-size:2.5px;font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.pin .miss-ring{fill:none;stroke:var(--red);stroke-width:.55;stroke-dasharray:1.1 .8}
-.pin .new-dot{fill:var(--gold);stroke:#1a1200;stroke-width:.25}
+#tileLayer,#pinLayer{position:absolute;inset:0}
+#tileLayer img{position:absolute;left:0;top:0;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.pin{position:absolute;left:0;top:0;width:40px;height:40px;margin:0;padding:0;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pin .pin-body{position:absolute;left:50%;top:50%;width:var(--pinSize,18px);height:var(--pinSize,18px);
+  transform:translate(-50%,-50%);border-radius:50% 50% 50% 4px;rotate:-45deg;
+  border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.55);display:grid;place-content:center}
+.pin .check{rotate:45deg;color:#fff;font-size:calc(var(--pinSize,18px)*.62);font-weight:900;line-height:1;pointer-events:none}
+.pin.missable .pin-body{outline:2px dashed var(--red);outline-offset:2px}
+.pin .new-dot{position:absolute;left:calc(50% + var(--pinSize,18px)*.28);top:calc(50% - var(--pinSize,18px)*.62);
+  width:9px;height:9px;border-radius:50%;background:var(--gold);border:1.5px solid #1a1200;pointer-events:none}
 .pin.done{opacity:.55}
-.pin.later{opacity:.32}
-.pin.dim{opacity:.14}
-.pin.selected .body{stroke:#fff;stroke-width:.9}
-.map-tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.pin.later{opacity:.35}
+.pin.dim{opacity:.15}
+.pin.selected .pin-body{box-shadow:0 0 0 3px #fff,0 2px 10px rgba(0,0,0,.6)}
+.map-tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
 .map-tools button{
   width:42px;height:42px;border-radius:13px;border:1px solid var(--line);
   background:var(--card);color:var(--text);font-size:20px;cursor:pointer;box-shadow:var(--shadow);opacity:.94
 }
 .legend{
-  position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 12px;
+  position:absolute;left:10px;bottom:10px;z-index:5;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:72%;
   background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);
   border-radius:13px;padding:8px 11px;font-size:12px;color:var(--muted);backdrop-filter:blur(4px)
 }
 .map-count{
-  position:absolute;left:10px;top:10px;background:color-mix(in srgb,var(--card) 88%,transparent);
+  position:absolute;left:10px;top:10px;z-index:5;background:color-mix(in srgb,var(--card) 88%,transparent);
   border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:12.5px;color:var(--muted);backdrop-filter:blur(4px)
 }
 .map-count strong{color:var(--text)}
+.map-attr{position:absolute;right:8px;bottom:6px;z-index:5;font-size:10px;color:#123;background:rgba(255,255,255,.65);
+  padding:2px 7px;border-radius:8px}
+.map-attr a{color:#123}
 
 /* ---------- list ---------- */
 h2.section{font-size:17px;margin:22px 2px 6px;letter-spacing:-.01em}
@@ -148,6 +152,14 @@ h2.section .n{color:var(--muted);font-size:13px;font-weight:500}
 .grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:2px auto 12px}
 #sheet h3{margin:0;font-size:21px;letter-spacing:-.01em;padding-right:36px}
 .sheet-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sheet-img{margin:-2px -18px 12px;position:relative}
+.sheet-img img{display:block;width:100%;max-height:240px;object-fit:cover}
+.sheet-img figcaption{position:absolute;right:8px;bottom:6px;font-size:10.5px;background:rgba(0,0,0,.55);
+  color:#fff;padding:2px 8px;border-radius:8px}
+.sheet-img figcaption a{color:#fff;text-decoration:none}
+.tip{margin-top:11px;padding:10px 13px;border-radius:14px;font-size:14.5px;line-height:1.5;
+  background:color-mix(in srgb,var(--gold) 14%,var(--card2));border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.tip::before{content:"💡 "}
 .loc{font-size:15px;margin-top:10px}
 .detail{color:var(--muted);font-size:14.5px;line-height:1.55;margin-top:5px}
 .reward{font-size:15px;margin-top:9px;color:var(--gold)}
@@ -289,79 +301,10 @@ html.locked .wrap{visibility:hidden}
   <div class="chip-row" id="areaChips" role="group" aria-label="Areas"></div>
 
   <div class="map-shell">
-    <svg id="map" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="application" aria-label="Map of Leonida with discovery pins">
-      <defs>
-        <linearGradient id="water" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style="stop-color:var(--water2)"/>
-          <stop offset="1" style="stop-color:var(--water1)"/>
-        </linearGradient>
-        <radialGradient id="cityGlow">
-          <stop offset="0" stop-color="#ff2e88" stop-opacity=".35"/>
-          <stop offset="1" stop-color="#ff2e88" stop-opacity="0"/>
-        </radialGradient>
-        <radialGradient id="townGlow">
-          <stop offset="0" stop-color="#ffc857" stop-opacity=".30"/>
-          <stop offset="1" stop-color="#ffc857" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <g id="mapWorld">
-        <rect x="-40" y="-40" width="180" height="180" fill="url(#water)"/>
-        <!-- mainland Leonida -->
-        <path d="M18,15 C26,10 40,8 52,8.5 C64,9 73,9.5 77,13 C81,17 82,24 81.5,32
-                 C81,40 84,45 85.5,51 C87,57 85.5,63 81,67.5 C77,71.5 71,72.5 64,72.8
-                 C54,73.2 44,73 37,70.5 C31,68.5 27,63 24.5,57 C22.5,52 21.5,47 20.8,41
-                 C20,34 18.5,24 18,15 Z"
-              style="fill:var(--land);stroke:var(--land-edge)" stroke-width=".7" stroke-linejoin="round"/>
-        <!-- Grassrivers swamp -->
-        <ellipse cx="42" cy="57" rx="11" ry="9" style="fill:var(--swamp)"/>
-        <path d="M33,53 q4,-2 8,0 q4,2 8,0 M32,59 q4,-2 8,0 q4,2 8,0 M35,64 q4,-2 8,0 q4,2 7,0"
-              fill="none" stroke="#34d399" stroke-opacity=".35" stroke-width=".5" stroke-linecap="round"/>
-        <!-- Mount Kalaga range -->
-        <g style="fill:var(--mount);stroke:var(--land-edge)" stroke-width=".4" stroke-linejoin="round">
-          <path d="M31,24 L37,14 L43,24 Z"/>
-          <path d="M39,25 L46,13 L53,25 Z"/>
-          <path d="M48,24 L54,15.5 L60,24 Z"/>
-          <path d="M24,26 L29,18.5 L34,26 Z"/>
-        </g>
-        <!-- Lake Tallaloko -->
-        <ellipse cx="61" cy="23" rx="5.2" ry="3.1" fill="url(#water)" style="stroke:var(--land-edge)" stroke-width=".4"/>
-        <!-- city glows -->
-        <circle cx="80" cy="57" r="10" fill="url(#cityGlow)"/>
-        <circle cx="26" cy="50" r="7.5" fill="url(#townGlow)"/>
-        <circle cx="55" cy="35" r="6" fill="url(#townGlow)"/>
-        <!-- roads -->
-        <g fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width=".55" stroke-linecap="round">
-          <path d="M79,16 C80,30 82,44 80,57 C78,66 70,71 60,72"/>
-          <path d="M25,34 C24,44 25,54 30,63 C36,70 46,72 58,72"/>
-          <path d="M26,50 C38,47 52,45 66,48 C72,50 77,53 80,57"/>
-          <path d="M44,50 C45,40 48,30 52,20"/>
-          <path d="M58,72 C57,78 55,81 52,84 C47,87.5 41,90 35,92"/>
-        </g>
-        <!-- Hyde Island + the Keys chain -->
-        <g style="fill:var(--land);stroke:var(--land-edge)" stroke-width=".55">
-          <ellipse cx="11" cy="63" rx="3.4" ry="2.4" transform="rotate(-18 11 63)"/>
-          <ellipse cx="69" cy="75.5" rx="3.6" ry="1.7" transform="rotate(24 69 75.5)"/>
-          <ellipse cx="63" cy="78.5" rx="3.8" ry="1.8" transform="rotate(24 63 78.5)"/>
-          <ellipse cx="57" cy="81" rx="4" ry="1.9" transform="rotate(24 57 81)"/>
-          <ellipse cx="51" cy="83.5" rx="3.8" ry="1.8" transform="rotate(24 51 83.5)"/>
-          <ellipse cx="45" cy="86" rx="3.6" ry="1.7" transform="rotate(24 45 86)"/>
-          <ellipse cx="39" cy="88.5" rx="3.4" ry="1.6" transform="rotate(24 39 88.5)"/>
-          <ellipse cx="33.5" cy="91" rx="3.2" ry="1.5" transform="rotate(24 33.5 91)"/>
-        </g>
-        <!-- area labels -->
-        <g>
-          <text class="map-label" x="46" y="11.5">Mount Kalaga</text>
-          <text class="map-label" x="56" y="40.5">Ambrosia</text>
-          <text class="map-label big" x="79" y="43">Vice City</text>
-          <text class="map-label" x="24.5" y="35">Port Gellhorn</text>
-          <text class="map-label" x="41" y="69.5">Grassrivers</text>
-          <text class="map-label" x="13" y="40">Kelly Co.</text>
-          <text class="map-label" x="47" y="93.5">Leonida Keys</text>
-          <text class="map-label" x="72" y="97.5">Mariana County</text>
-        </g>
-        <g id="pins"></g>
-      </g>
-    </svg>
+    <div id="map" role="application" aria-label="Map of Leonida with discovery pins">
+      <div id="tileLayer"></div>
+      <div id="pinLayer"></div>
+    </div>
     <div class="map-count" id="mapCount">Loading…</div>
     <div class="map-tools">
       <button id="zoomIn" aria-label="Zoom in">+</button>
@@ -369,6 +312,7 @@ html.locked .wrap{visibility:hidden}
       <button id="zoomReset" aria-label="Reset map view" style="font-size:16px">⌂</button>
     </div>
     <div class="legend" id="legend"></div>
+    <div class="map-attr">Map tiles: <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a> (CC BY 4.0) · Map art © Rockstar Games</div>
   </div>
 
   <div class="filter-row">
@@ -424,7 +368,7 @@ html.locked .wrap{visibility:hidden}
 
   <footer>
     <div id="updatedLine">Updated – · checks weekly for newly verified discoveries</div>
-    <div>Pin positions are area-level, not exact GPS. Sources:
+    <div>Map tiles: <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a> (CC BY 4.0); map art © Rockstar Games. Pin coordinates via gtadb landmarks &amp; guides. Sources:
       <a href="https://gta6art.com/gta-6-easter-eggs" target="_blank" rel="noopener">gta6art</a> ·
       <a href="https://www.powerpyx.com/gta-6-all-underwater-discoveries-locations" target="_blank" rel="noopener">PowerPyx</a> ·
       <a href="https://sixthstar.net/guides/gta-6-waink-guide/" target="_blank" rel="noopener">Sixth Star</a>
@@ -501,13 +445,6 @@ var CATEGORIES=[
 ];
 var AREAS=["Vice City","Leonida Keys","Port Gellhorn","Grassrivers","Ambrosia",
            "Mount Kalaga","Mariana County","Kelly County","Statewide"];
-var AREA_BOUNDS={
-  "Vice City":[66,40,96,74],"Leonida Keys":[26,66,74,97],
-  "Port Gellhorn":[8,32,40,70],"Grassrivers":[26,38,58,74],
-  "Ambrosia":[38,20,74,50],"Mount Kalaga":[24,4,72,34],
-  "Mariana County":[4,60,98,101],"Kelly County":[2,36,26,80],
-  "Statewide":[4,4,97,101]
-};
 var CHAPTERS=[
   {v:"1",label:"Ch 1"},{v:"2",label:"2"},{v:"3",label:"3"},{v:"4",label:"4"},{v:"5",label:"5"},
   {v:"post-story",label:"Post"}
@@ -674,78 +611,141 @@ function matches(item,ignoreArea){
   if(!ignoreArea&&areaFilter!=="all"&&item.area!==areaFilter)return false;
   if(query){
     var hay=(item.name+" "+(item.location||"")+" "+(item.detail||"")+" "+
-             (item.reward||"")+" "+(item.county||"")+" "+(item.area||"")+" "+item.category).toLowerCase();
+             (item.reward||"")+" "+(item.tip||"")+" "+(item.county||"")+" "+(item.area||"")+" "+item.category).toLowerCase();
     if(hay.indexOf(query)===-1)return false;
   }
   return true;
 }
 
-/* ---------- map view (pan / zoom) ---------- */
-var view={x:0,y:0,w:100};
-var viewAtFit=true;
-function mapAspect(){
-  var r=$("map").getBoundingClientRect();
-  return r.height>0?r.width/r.height:1;
+/* ---------- map view (real Leonida tiles) ----------
+   Base layer: gtadb.org "day" tiles (CC BY 4.0, map art © Rockstar Games),
+   served from the gtadb GitHub repo via jsDelivr because maps.gtadb.org
+   blocks hotlinking. Game coords: gx east+, gy north+, world 32768 units
+   wide with origin offset 16384. At tile zoom z there are 4*2^z tiles
+   across the world; tile URL .../day/z/z,ty,tx.jpg. */
+var TILE_BASE="https://cdn.jsdelivr.net/gh/rolux/gtadb.org@main/maps/tiles/6/day/";
+var TILE_RANGES={0:[[0,0],[2,3]],1:[[1,1],[5,6]],2:[[2,2],[10,12]],3:[[4,4],[20,25]],
+                 4:[[8,8],[41,51]],5:[[17,17],[83,103]],6:[[34,34],[167,206]]};
+var FULL_BOUNDS=[-10300,-8700,3200,9800]; /* gx0,gy0,gx1,gy1 — all of Leonida + pins */
+var view={cx:(FULL_BOUNDS[0]+FULL_BOUNDS[2])/2,cy:(FULL_BOUNDS[1]+FULL_BOUNDS[3])/2,scale:0.02};
+var viewAtFit=true, tileEls={}, pinEls={};
+function mapRect(){return $("map").getBoundingClientRect();}
+function fitScale(){
+  var r=mapRect();
+  return Math.min(r.width/(FULL_BOUNDS[2]-FULL_BOUNDS[0]),
+                  r.height/(FULL_BOUNDS[3]-FULL_BOUNDS[1]))*0.99;
 }
-/* Width at which the whole state (0..100 both axes) fits this aspect. */
-function fitWidth(){return Math.max(100,100*mapAspect())*1.08;}
 function fitView(){
-  var w=fitWidth(),h=w/mapAspect();
-  view={x:50-w/2,y:48-h/2,w:w};
+  view.cx=(FULL_BOUNDS[0]+FULL_BOUNDS[2])/2;
+  view.cy=(FULL_BOUNDS[1]+FULL_BOUNDS[3])/2;
+  view.scale=fitScale();
   viewAtFit=true;
   applyView();
 }
 function clampView(){
-  view.w=Math.max(20,Math.min(fitWidth()*1.12,view.w));
-  var h=view.w/mapAspect();
-  var cx=(100-view.w)/2,cy=(100-h)/2;
-  view.x=Math.max(Math.min(-18,cx-12),Math.min(Math.max(100-view.w+18,cx+12),view.x));
-  view.y=Math.max(Math.min(-14,cy-12),Math.min(Math.max(100-h+14,cy+12),view.y));
+  view.scale=Math.max(fitScale()*0.8,Math.min(1.1,view.scale));
+  view.cx=Math.max(-12500,Math.min(5500,view.cx));
+  view.cy=Math.max(-11000,Math.min(12200,view.cy));
+}
+function gameToScreen(gx,gy){
+  var r=mapRect();
+  return [r.width/2+(gx-view.cx)*view.scale, r.height/2-(gy-view.cy)*view.scale];
+}
+function tileZoom(){
+  var z=Math.round(Math.log2(8192*view.scale/170));
+  return Math.max(0,Math.min(6,z));
+}
+function renderTiles(){
+  var r=mapRect(),z=tileZoom(),units=8192/Math.pow(2,z);
+  var gx0=view.cx-r.width/2/view.scale,gx1=view.cx+r.width/2/view.scale;
+  var gy0=view.cy-r.height/2/view.scale,gy1=view.cy+r.height/2/view.scale;
+  var tx0=Math.floor((gx0+16384)/units),tx1=Math.floor((gx1+16384)/units);
+  var ty0=Math.floor((16384-gy1)/units),ty1=Math.floor((16384-gy0)/units);
+  var range=TILE_RANGES[z],needed={},layer=$("tileLayer");
+  for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++){
+    if(tx<range[0][0]||tx>range[1][0]||ty<range[0][1]||ty>range[1][1])continue;
+    var key=z+"/"+ty+"/"+tx;
+    needed[key]=true;
+    var img=tileEls[key];
+    if(!img){
+      img=document.createElement("img");
+      img.alt="";img.draggable=false;
+      img.src=TILE_BASE+z+"/"+z+","+ty+","+tx+".jpg";
+      img.onerror=function(){this.style.display="none";};
+      tileEls[key]=img;
+      layer.appendChild(img);
+    }
+    var tileGx=tx*units-16384,tileGy=16384-ty*units;
+    var pos=gameToScreen(tileGx,tileGy),size=units*view.scale;
+    img.style.width=(size+1)+"px";img.style.height=(size+1)+"px";
+    img.style.transform="translate("+pos[0]+"px,"+pos[1]+"px)";
+  }
+  Object.keys(tileEls).forEach(function(key){
+    if(!needed[key]){tileEls[key].remove();delete tileEls[key];}
+  });
+}
+function positionPins(){
+  var r=mapRect();
+  var pinSize=Math.max(14,Math.min(30,view.scale*240));
+  $("map").style.setProperty("--pinSize",pinSize+"px");
+  Object.keys(pinEls).forEach(function(slug){
+    var rec=pinEls[slug],pos=gameToScreen(rec.gx,rec.gy);
+    if(pos[0]<-50||pos[1]<-50||pos[0]>r.width+50||pos[1]>r.height+50){
+      rec.el.style.display="none";
+    }else{
+      rec.el.style.display="";
+      rec.el.style.transform="translate("+(pos[0]-20)+"px,"+(pos[1]-20)+"px)";
+    }
+  });
 }
 function applyView(){
   clampView();
-  var h=view.w/mapAspect();
-  $("map").setAttribute("viewBox",view.x+" "+view.y+" "+view.w+" "+h);
-  var s=Math.max(.5,Math.min(1.15,view.w/100));
-  document.querySelectorAll(".pin").forEach(function(p){
-    p.setAttribute("transform","translate("+p.getAttribute("data-x")+" "+p.getAttribute("data-y")+") scale("+s+")");
-  });
+  renderTiles();
+  positionPins();
 }
-function zoomAt(cx,cy,factor){
-  var r=$("map").getBoundingClientRect(),h=view.w/mapAspect();
-  var mx=view.x+(cx-r.left)/r.width*view.w;
-  var my=view.y+(cy-r.top)/r.height*h;
-  var nw=Math.max(20,Math.min(fitWidth()*1.12,view.w*factor));
+function zoomAt(clientX,clientY,factor){
+  var r=mapRect();
+  var px=clientX-r.left,py=clientY-r.top;
+  var gx=view.cx+(px-r.width/2)/view.scale;
+  var gy=view.cy-(py-r.height/2)/view.scale;
+  view.scale=Math.max(fitScale()*0.8,Math.min(1.1,view.scale*factor));
+  view.cx=gx-(px-r.width/2)/view.scale;
+  view.cy=gy+(py-r.height/2)/view.scale;
   viewAtFit=false;
-  var nh=nw/mapAspect();
-  view.x=mx-(cx-r.left)/r.width*nw;
-  view.y=my-(cy-r.top)/r.height*nh;
-  view.w=nw;
   applyView();
 }
 var animId=null;
 function flyTo(bounds){
-  var bw=bounds[2]-bounds[0],bh=bounds[3]-bounds[1];
-  var full=bounds[0]<=0&&bounds[1]<=0&&bounds[2]>=100&&bounds[3]>=100;
-  var targetW=full?fitWidth():Math.max(bw,bh*mapAspect())*1.06;
-  var target={w:targetW,
-              x:(bounds[0]+bounds[2])/2-targetW/2,
-              y:(full?48:(bounds[1]+bounds[3])/2)-(targetW/mapAspect())/2};
+  var r=mapRect();
+  var bw=Math.max(600,bounds[2]-bounds[0]),bh=Math.max(600,bounds[3]-bounds[1]);
+  var target={cx:(bounds[0]+bounds[2])/2,cy:(bounds[1]+bounds[3])/2,
+              scale:Math.min(r.width/bw,r.height/bh)*0.96};
+  var full=bounds===FULL_BOUNDS;
   viewAtFit=full;
-  var start={x:view.x,y:view.y,w:view.w},t0=performance.now();
+  var start={cx:view.cx,cy:view.cy,scale:view.scale},t0=performance.now();
+  var logStart=Math.log(start.scale),logTarget=Math.log(target.scale);
   cancelAnimationFrame(animId);
   function step(t){
-    var k=Math.min(1,(t-t0)/380),e=1-Math.pow(1-k,3);
-    view.x=start.x+(target.x-start.x)*e;
-    view.y=start.y+(target.y-start.y)*e;
-    view.w=start.w+(target.w-start.w)*e;
+    var k=Math.min(1,(t-t0)/420),e=1-Math.pow(1-k,3);
+    view.cx=start.cx+(target.cx-start.cx)*e;
+    view.cy=start.cy+(target.cy-start.cy)*e;
+    view.scale=Math.exp(logStart+(logTarget-logStart)*e);
     applyView();
     if(k<1)animId=requestAnimationFrame(step);
   }
   animId=requestAnimationFrame(step);
 }
+function areaBounds(area){
+  var pts=items.filter(function(i){return i.area===area&&typeof i.gx==="number";});
+  if(!pts.length)return FULL_BOUNDS;
+  var xs=pts.map(function(i){return i.gx;}),ys=pts.map(function(i){return i.gy;});
+  var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);
+  var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  var padX=Math.max(500,(x1-x0)*0.22),padY=Math.max(500,(y1-y0)*0.22);
+  return [x0-padX,y0-padY,x1+padX,y1+padY];
+}
 function initMapGestures(){
-  var svg=$("map"),pointers={},dragDist=0,lastPinch=0,downAt=0;
+  var map=$("map"),pointers={},dragDist=0,lastPinch=0,downAt=0;
   var downSlug=null,downX=0,downY=0,captured=false;
   var lastTapSlug=null,lastTapAt=0;
   fitView();
@@ -753,19 +753,19 @@ function initMapGestures(){
     var pin=e.target&&e.target.closest?e.target.closest(".pin"):null;
     return pin?pin.getAttribute("data-slug"):null;
   }
-  svg.addEventListener("dragstart",function(e){e.preventDefault();});
-  svg.addEventListener("pointerdown",function(e){
+  map.addEventListener("dragstart",function(e){e.preventDefault();});
+  map.addEventListener("pointerdown",function(e){
     e.preventDefault();
     if(Object.keys(pointers).length===0){
       /* Record the pin NOW: pointer capture retargets pointerup to the
-         svg, so e.target there is never the pin. */
+         map, so e.target there is never the pin. */
       downSlug=pinSlugOf(e);
       downX=e.clientX;downY=e.clientY;
       dragDist=0;downAt=Date.now();captured=false;
     }
     pointers[e.pointerId]={x:e.clientX,y:e.clientY};
   });
-  svg.addEventListener("pointermove",function(e){
+  map.addEventListener("pointermove",function(e){
     var p=pointers[e.pointerId];
     if(!p)return;
     var ids=Object.keys(pointers);
@@ -773,9 +773,7 @@ function initMapGestures(){
       pointers[e.pointerId]={x:e.clientX,y:e.clientY};
       var a=pointers[ids[0]],b=pointers[ids[1]];
       var dist=Math.hypot(a.x-b.x,a.y-b.y);
-      if(lastPinch>0&&dist>0){
-        zoomAt((a.x+b.x)/2,(a.y+b.y)/2,lastPinch/dist);
-      }
+      if(lastPinch>0&&dist>0)zoomAt((a.x+b.x)/2,(a.y+b.y)/2,dist/lastPinch);
       lastPinch=dist;dragDist=999;
       return;
     }
@@ -785,12 +783,11 @@ function initMapGestures(){
     if(dragDist>5){
       if(!captured){
         captured=true;
-        try{svg.setPointerCapture(e.pointerId);}catch(err){}
+        try{map.setPointerCapture(e.pointerId);}catch(err){}
       }
       viewAtFit=false;
-      var r=svg.getBoundingClientRect();
-      view.x-=dx/r.width*view.w;
-      view.y-=dy/r.height*(view.w/mapAspect());
+      view.cx-=dx/view.scale;
+      view.cy+=dy/view.scale;
       applyView();
     }
   });
@@ -806,32 +803,32 @@ function initMapGestures(){
       openSheet(slug);
     }
   }
-  svg.addEventListener("pointerup",endPointer);
-  svg.addEventListener("pointercancel",function(e){
+  map.addEventListener("pointerup",endPointer);
+  map.addEventListener("pointercancel",function(e){
     delete pointers[e.pointerId];lastPinch=0;
     if(Object.keys(pointers).length===0)downSlug=null;
   });
   /* Fallback for any browser where the pointer tap path is swallowed. */
-  svg.addEventListener("click",function(e){
+  map.addEventListener("click",function(e){
     if(dragDist>8)return;
     var slug=pinSlugOf(e);
     if(!slug)return;
     if(slug===lastTapSlug&&Date.now()-lastTapAt<500)return;
     openSheet(slug);
   });
-  svg.addEventListener("wheel",function(e){
+  map.addEventListener("wheel",function(e){
     e.preventDefault();
-    zoomAt(e.clientX,e.clientY,e.deltaY>0?1.14:0.88);
+    zoomAt(e.clientX,e.clientY,e.deltaY>0?0.88:1.14);
   },{passive:false});
   $("zoomIn").addEventListener("click",function(){
-    var r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,0.72);
+    var r=mapRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.45);
   });
   $("zoomOut").addEventListener("click",function(){
-    var r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.38);
+    var r=mapRect();zoomAt(r.left+r.width/2,r.top+r.height/2,0.69);
   });
   $("zoomReset").addEventListener("click",function(){
     areaFilter="all";renderAreaChips();renderPins();renderList();
-    flyTo([0,0,100,100]);
+    flyTo(FULL_BOUNDS);
   });
   window.addEventListener("resize",function(){
     if(viewAtFit)fitView();else applyView();
@@ -877,25 +874,26 @@ function renderFilters(){
   }).join("")+'<span style="color:var(--red)">◌ missable</span>';
 }
 function renderPins(){
-  var shown=0;
-  var html=items.map(function(item){
-    if(typeof item.x!=="number"||typeof item.y!=="number")return "";
-    if(!matches(item,true))return "";
+  var shown=0,layer=$("pinLayer");
+  layer.innerHTML="";pinEls={};
+  items.forEach(function(item){
+    if(typeof item.gx!=="number"||typeof item.gy!=="number")return;
+    if(!matches(item,true))return;
     shown++;
     var done=isDone(item.slug),later=!availableNow(item);
     var dim=areaFilter!=="all"&&item.area!==areaFilter;
-    var cls="pin"+(done?" done":"")+(later?" later":"")+(dim?" dim":"")+
-            (item.slug===selectedSlug?" selected":"");
-    var r=item.category==="underwater"?1.45:1.75;
-    var inner='<circle class="halo" r="3.4"></circle>';
-    if(item.missable)inner+='<circle class="miss-ring" r="'+(r+0.85)+'"></circle>';
-    inner+='<circle class="body" r="'+r+'" fill="'+catOf(item).hex+'"></circle>';
-    if(done)inner+='<text class="check" y="0.1">✓</text>';
-    if(item.isNew&&!done)inner+='<circle class="new-dot" cx="'+(r*0.85)+'" cy="'+(-r*0.85)+'" r="0.75"></circle>';
-    return '<g class="'+cls+'" data-slug="'+esc(item.slug)+'" data-x="'+item.x+'" data-y="'+item.y+
-      '" transform="translate('+item.x+" "+item.y+')"><title>'+esc(item.name)+"</title>"+inner+"</g>";
-  }).join("");
-  $("pins").innerHTML=html;
+    var btn=document.createElement("button");
+    btn.className="pin"+(done?" done":"")+(later?" later":"")+(dim?" dim":"")+
+      (item.missable?" missable":"")+(item.slug===selectedSlug?" selected":"");
+    btn.setAttribute("data-slug",item.slug);
+    btn.setAttribute("aria-label",item.name);
+    btn.title=item.name;
+    btn.innerHTML='<span class="pin-body" style="background:'+catOf(item).hex+'">'+
+      (done?'<span class="check">✓</span>':"")+"</span>"+
+      (item.isNew&&!done?'<span class="new-dot"></span>':"");
+    layer.appendChild(btn);
+    pinEls[item.slug]={el:btn,gx:item.gx,gy:item.gy};
+  });
   var inArea=areaFilter==="all"?shown:items.filter(function(i){return matches(i);}).length;
   $("mapCount").innerHTML="<strong>"+inArea+"</strong> pin"+(inArea===1?"":"s")+
     (areaFilter!=="all"?" in "+esc(areaFilter):" on the map")+" · tap one";
@@ -981,9 +979,22 @@ function renderSheet(){
   if(item.isNew&&!done)badges+='<span class="badge new">New</span>';
   var source=item.sourceUrl?' <a class="source" href="'+esc(item.sourceUrl)+
     '" target="_blank" rel="noopener">Source ↗</a>':"";
+  var imgHtml="";
+  if(item.img){
+    var credit="";
+    if(item.imgSource){
+      var host=item.imgSource.replace(/^https?:\/\//,"").split("/")[0];
+      credit='<figcaption>📷 <a href="'+esc(item.imgSource)+
+        '" target="_blank" rel="noopener">'+esc(host)+"</a></figcaption>";
+    }
+    imgHtml='<figure class="sheet-img"><img src="'+esc(item.img)+'" alt="'+esc(item.name)+
+      '" loading="lazy" onerror="this.parentNode.style.display=\'none\'">'+credit+"</figure>";
+  }
   $("sheetBody").innerHTML=
+    imgHtml+
     "<h3>"+esc(item.name)+"</h3>"+
     '<div class="sheet-badges">'+badges+"</div>"+
+    (item.tip?'<div class="tip">'+esc(item.tip)+"</div>":"")+
     (item.location?'<div class="loc">📍 '+esc(item.location)+"</div>":"")+
     (item.detail?'<div class="detail">'+esc(item.detail)+source+"</div>":
       (source?'<div class="detail">'+source+"</div>":""))+
@@ -1025,7 +1036,7 @@ document.addEventListener("click",function(e){
     var area=ar.getAttribute("data-area");
     areaFilter=(areaFilter===area)?"all":area;
     renderAreaChips();renderPins();renderList();
-    flyTo(areaFilter==="all"?[0,0,100,100]:(AREA_BOUNDS[areaFilter]||[0,0,100,100]));
+    flyTo(areaFilter==="all"?FULL_BOUNDS:areaBounds(areaFilter));
     return;
   }
   var cf=t.closest("[data-category]");
