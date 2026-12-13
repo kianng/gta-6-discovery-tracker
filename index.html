@@ -782,7 +782,7 @@ function zoomAt(clientX,clientY,factor){
   viewAtFit=false;
   applyView();
 }
-var animId=null;
+var animId=null,animGen=0,animTimer=null;
 function flyTo(bounds){
   var r=mapRect();
   var bw=Math.max(600,bounds[2]-bounds[0]),bh=Math.max(600,bounds[3]-bounds[1]);
@@ -790,20 +790,49 @@ function flyTo(bounds){
               scale:Math.min(r.width/bw,r.height/bh)*0.96};
   var full=bounds===FULL_BOUNDS;
   if(full)target=fitTarget();
-  else target.scale=Math.max(target.scale,fitScale()*1.7);
+  else{
+    target.scale=Math.max(target.scale,fitScale()*1.7);
+    /* Center on the pins' centroid (bounds[4..5]) rather than the bounds
+       midpoint: an outlier pin stretches the bounds and pushes the real
+       cluster into a corner (Leonida Keys sat bottom-right, centered on
+       empty water NW of the Keys). Clamp so the padded bounds still fit
+       inside the viewport whenever the viewport span allows it. */
+    if(typeof bounds[4]==="number"&&typeof bounds[5]==="number"){
+      var vw=r.width/target.scale,vh=r.height/target.scale;
+      target.cx=vw>=bw?Math.max(bounds[2]-vw/2,Math.min(bounds[0]+vw/2,bounds[4]))
+                       :(bounds[0]+bounds[2])/2;
+      target.cy=vh>=bh?Math.max(bounds[3]-vh/2,Math.min(bounds[1]+vh/2,bounds[5]))
+                       :(bounds[1]+bounds[3])/2;
+    }
+  }
   viewAtFit=full;
   var start={cx:view.cx,cy:view.cy,scale:view.scale},t0=performance.now();
   var logStart=Math.log(start.scale),logTarget=Math.log(target.scale);
+  var gen=++animGen;
   cancelAnimationFrame(animId);
+  clearTimeout(animTimer);
+  function finish(){
+    if(gen!==animGen)return;
+    animGen++; /* invalidate any queued frame/timer for this flight */
+    clearTimeout(animTimer);
+    view.cx=target.cx;view.cy=target.cy;view.scale=target.scale;
+    applyView();
+  }
   function step(t){
-    var k=Math.min(1,(t-t0)/420),e=1-Math.pow(1-k,3);
+    if(gen!==animGen)return;
+    var k=Math.min(1,Math.max(0,(t-t0)/420)),e=1-Math.pow(1-k,3);
     view.cx=start.cx+(target.cx-start.cx)*e;
     view.cy=start.cy+(target.cy-start.cy)*e;
     view.scale=Math.exp(logStart+(logTarget-logStart)*e);
     applyView();
     if(k<1)animId=requestAnimationFrame(step);
+    else finish();
   }
   animId=requestAnimationFrame(step);
+  /* rAF can be throttled or paused (background/headless tab, busy main
+     thread) — the settled view must still reach the target, so snap
+     there on a timer if the animation hasn't finished. */
+  animTimer=setTimeout(finish,480);
 }
 function areaBounds(area){
   var pts=items.filter(function(i){return i.area===area&&typeof i.gx==="number";});
@@ -831,7 +860,11 @@ function areaBounds(area){
   var MAX_SPAN=9500,cx=(x0+x1)/2,cy=(y0+y1)/2;
   if(x1-x0>MAX_SPAN){x0=cx-MAX_SPAN/2;x1=cx+MAX_SPAN/2;}
   if(y1-y0>MAX_SPAN){y0=cy-MAX_SPAN/2;y1=cy+MAX_SPAN/2;}
-  return [x0,y0,x1,y1];
+  /* Append the cluster centroid: flyTo centers on the pins themselves,
+     not on the (outlier-stretched) bounds midpoint. */
+  var gx=0,gy=0;
+  pts.forEach(function(i){gx+=i.gx;gy+=i.gy;});
+  return [x0,y0,x1,y1,gx/pts.length,gy/pts.length];
 }
 function initMapGestures(){
   var map=$("map"),pointers={},dragDist=0,lastPinch=0,downAt=0;
@@ -845,6 +878,8 @@ function initMapGestures(){
   map.addEventListener("dragstart",function(e){e.preventDefault();});
   map.addEventListener("pointerdown",function(e){
     e.preventDefault();
+    /* user grabbed the map: cancel any flight + its snap timer */
+    animGen++;cancelAnimationFrame(animId);clearTimeout(animTimer);
     if(Object.keys(pointers).length===0){
       /* Record the pin NOW: pointer capture retargets pointerup to the
          map, so e.target there is never the pin. */
@@ -907,6 +942,7 @@ function initMapGestures(){
   });
   map.addEventListener("wheel",function(e){
     e.preventDefault();
+    animGen++;cancelAnimationFrame(animId);clearTimeout(animTimer);
     zoomAt(e.clientX,e.clientY,e.deltaY>0?0.88:1.14);
   },{passive:false});
   $("zoomIn").addEventListener("click",function(){
