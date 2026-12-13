@@ -636,7 +636,7 @@ var TILE_RANGES={0:[[0,0],[2,3]],1:[[1,1],[5,6]],2:[[2,2],[10,12]],3:[[4,4],[20,
                  4:[[8,8],[41,51]],5:[[17,17],[83,103]],6:[[34,34],[167,206]]};
 var FULL_BOUNDS=[-10300,-8700,3200,9800]; /* gx0,gy0,gx1,gy1 — all of Leonida + pins */
 var view={cx:(FULL_BOUNDS[0]+FULL_BOUNDS[2])/2,cy:(FULL_BOUNDS[1]+FULL_BOUNDS[3])/2,scale:0.02};
-var viewAtFit=true, tileEls={}, pinEls={};
+var viewAtFit=true, tileEls={}, pinEls={}, framedArea=null;
 function mapRect(){return $("map").getBoundingClientRect();}
 function fitScale(){
   var r=mapRect();
@@ -779,35 +779,41 @@ function zoomAt(clientX,clientY,factor){
   view.scale=Math.max(fitScale()*0.8,Math.min(1.1,view.scale*factor));
   view.cx=gx-(px-r.width/2)/view.scale;
   view.cy=gy+(py-r.height/2)/view.scale;
-  viewAtFit=false;
+  viewAtFit=false;framedArea=null;
   applyView();
 }
 var animId=null,animGen=0,animTimer=null;
-function flyTo(bounds){
+/* Hardcoded per-area view targets, tuned from the actual pin coordinates
+   in data.json (cluster bbox + ~30% span padding; far outliers excluded).
+   spanX/spanY are the game-unit spans that must fit across the viewport
+   width/height; scale is derived from the live container size, so the
+   cluster fits at any aspect — wide/short desktop or tall phone.
+   (Computed centroid+bounds framing passed jsdom at 860x680/390x560 but
+   framed Leonida Keys wrong in a real desktop browser, where the map
+   container is much wider than tall; fixed targets remove that class
+   of failure entirely.) */
+var AREA_VIEWS={
+  "Vice City":      {cx:1050, cy:400,   spanX:4000, spanY:5200},
+  "Leonida Keys":   {cx:-3400,cy:-4900, spanX:4200, spanY:3600},
+  "Port Gellhorn":  {cx:-6650,cy:3050,  spanX:3000, spanY:3900},
+  "Grassrivers":    {cx:-3200,cy:-3570, spanX:2600, spanY:3300},
+  "Ambrosia":       {cx:-2500,cy:5400,  spanX:8400, spanY:6800},
+  "Mount Kalaga":   {cx:-3450,cy:6550,  spanX:4400, spanY:3000},
+  "Mariana County": {cx:-2900,cy:-5700, spanX:7000, spanY:6700},
+  "Kelly County":   {cx:-6300,cy:5300,  spanX:9200, spanY:9200},
+  "Statewide":      {cx:-2323,cy:-3253, spanX:3000, spanY:2600}
+};
+function areaTarget(area){
+  var v=AREA_VIEWS[area];
+  if(!v)return fitTarget();
   var r=mapRect();
-  var bw=Math.max(600,bounds[2]-bounds[0]),bh=Math.max(600,bounds[3]-bounds[1]);
-  var target={cx:(bounds[0]+bounds[2])/2,cy:(bounds[1]+bounds[3])/2,
-              scale:Math.min(r.width/bw,r.height/bh)*0.96};
-  var full=bounds===FULL_BOUNDS;
-  if(full)target=fitTarget();
-  else{
-    target.scale=Math.max(target.scale,fitScale()*1.7);
-    /* Center on the pins' centroid (bounds[4..5]) rather than the bounds
-       midpoint: an outlier pin stretches the bounds and pushes the real
-       cluster into a corner (Leonida Keys sat bottom-right, centered on
-       empty water NW of the Keys). Clamp so the padded bounds still fit
-       inside the viewport whenever the viewport span allows it. */
-    if(typeof bounds[4]==="number"&&typeof bounds[5]==="number"){
-      var vw=r.width/target.scale,vh=r.height/target.scale;
-      target.cx=vw>=bw?Math.max(bounds[2]-vw/2,Math.min(bounds[0]+vw/2,bounds[4]))
-                       :(bounds[0]+bounds[2])/2;
-      target.cy=vh>=bh?Math.max(bounds[3]-vh/2,Math.min(bounds[1]+vh/2,bounds[5]))
-                       :(bounds[1]+bounds[3])/2;
-    }
-  }
+  return {cx:v.cx,cy:v.cy,
+          scale:Math.min(r.width/v.spanX,r.height/v.spanY)};
+}
+function flyToTarget(getTarget,full){
   viewAtFit=full;
   var start={cx:view.cx,cy:view.cy,scale:view.scale},t0=performance.now();
-  var logStart=Math.log(start.scale),logTarget=Math.log(target.scale);
+  var logStart=Math.log(start.scale);
   var gen=++animGen;
   cancelAnimationFrame(animId);
   clearTimeout(animTimer);
@@ -815,15 +821,21 @@ function flyTo(bounds){
     if(gen!==animGen)return;
     animGen++; /* invalidate any queued frame/timer for this flight */
     clearTimeout(animTimer);
+    /* Recompute from the container size NOW, not at click time: layout
+       can shift between the chip tap and settle (chips wrapping, list
+       re-render changing the scrollbar, browser chrome), and a target
+       computed against a stale rect frames the wrong place. */
+    var target=getTarget();
     view.cx=target.cx;view.cy=target.cy;view.scale=target.scale;
     applyView();
   }
   function step(t){
     if(gen!==animGen)return;
+    var target=getTarget();
     var k=Math.min(1,Math.max(0,(t-t0)/420)),e=1-Math.pow(1-k,3);
     view.cx=start.cx+(target.cx-start.cx)*e;
     view.cy=start.cy+(target.cy-start.cy)*e;
-    view.scale=Math.exp(logStart+(logTarget-logStart)*e);
+    view.scale=Math.exp(logStart+(Math.log(target.scale)-logStart)*e);
     applyView();
     if(k<1)animId=requestAnimationFrame(step);
     else finish();
@@ -834,37 +846,14 @@ function flyTo(bounds){
      there on a timer if the animation hasn't finished. */
   animTimer=setTimeout(finish,480);
 }
-function areaBounds(area){
-  var pts=items.filter(function(i){return i.area===area&&typeof i.gx==="number";});
-  if(!pts.length)return FULL_BOUNDS;
-  function median(vals){
-    var a=vals.slice().sort(function(x,y){return x-y;});
-    return a[Math.floor(a.length/2)];
-  }
-  var mx=median(pts.map(function(i){return i.gx;}));
-  var my=median(pts.map(function(i){return i.gy;}));
-  /* Some areas have far-flung pins (e.g. Leonida Keys items plotted up
-     in Kelly/Vice-Dale waters); fitting all of them made the bounds
-     wider than the whole state, so the chip never zoomed. Fit the
-     cluster around the median pin instead. */
-  var cluster=pts.filter(function(i){
-    return Math.hypot(i.gx-mx,i.gy-my)<=5200;
-  });
-  if(cluster.length>=3)pts=cluster;
-  var xs=pts.map(function(i){return i.gx;}),ys=pts.map(function(i){return i.gy;});
-  var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);
-  var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
-  var padX=Math.max(500,(x1-x0)*0.22),padY=Math.max(500,(y1-y0)*0.22);
-  x0-=padX;x1+=padX;y0-=padY;y1+=padY;
-  /* cap the fitted span so a spread-out area still zooms in */
-  var MAX_SPAN=9500,cx=(x0+x1)/2,cy=(y0+y1)/2;
-  if(x1-x0>MAX_SPAN){x0=cx-MAX_SPAN/2;x1=cx+MAX_SPAN/2;}
-  if(y1-y0>MAX_SPAN){y0=cy-MAX_SPAN/2;y1=cy+MAX_SPAN/2;}
-  /* Append the cluster centroid: flyTo centers on the pins themselves,
-     not on the (outlier-stretched) bounds midpoint. */
-  var gx=0,gy=0;
-  pts.forEach(function(i){gx+=i.gx;gy+=i.gy;});
-  return [x0,y0,x1,y1,gx/pts.length,gy/pts.length];
+function flyTo(bounds){
+  /* Only the full-state view routes here now (reset / All Leonida). */
+  framedArea=null;
+  flyToTarget(fitTarget,true);
+}
+function flyToArea(area){
+  framedArea=area;
+  flyToTarget(function(){return areaTarget(area);},false);
 }
 function initMapGestures(){
   var map=$("map"),pointers={},dragDist=0,lastPinch=0,downAt=0;
@@ -909,7 +898,7 @@ function initMapGestures(){
         captured=true;
         try{map.setPointerCapture(e.pointerId);}catch(err){}
       }
-      viewAtFit=false;
+      viewAtFit=false;framedArea=null;
       view.cx-=dx/view.scale;
       view.cy+=dy/view.scale;
       applyView();
@@ -956,7 +945,12 @@ function initMapGestures(){
     flyTo(FULL_BOUNDS);
   });
   window.addEventListener("resize",function(){
-    if(viewAtFit)fitView();else applyView();
+    if(framedArea&&areaFilter===framedArea){
+      var t=areaTarget(framedArea);
+      view.cx=t.cx;view.cy=t.cy;view.scale=t.scale;
+      applyView();
+    }else if(viewAtFit)fitView();
+    else applyView();
   });
 }
 
@@ -1161,7 +1155,7 @@ document.addEventListener("click",function(e){
     var area=ar.getAttribute("data-area");
     areaFilter=(areaFilter===area)?"all":area;
     renderAreaChips();renderPins();renderList();
-    flyTo(areaFilter==="all"?FULL_BOUNDS:areaBounds(areaFilter));
+    if(areaFilter==="all")flyTo(FULL_BOUNDS);else flyToArea(areaFilter);
     return;
   }
   var cf=t.closest("[data-category]");
