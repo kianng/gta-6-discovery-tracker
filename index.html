@@ -197,7 +197,7 @@ footer a{color:var(--cyan);text-decoration:none;word-break:break-all}
   </section>
 
   <footer>
-    <div id="updatedLine">Updated – · checks daily for newly verified discoveries</div>
+    <div id="updatedLine">Updated – · checks weekly for newly verified discoveries</div>
     <div>
       Sources:
       <a href="https://gta6art.com/gta-6-easter-eggs" target="_blank" rel="noopener">gta6art.com/gta-6-easter-eggs</a> ·
@@ -658,7 +658,7 @@ $("resetBtn").addEventListener("click",function(){
     .then(function(data){
       items=Array.isArray(data.items)?data.items:[];
       if(data.updated)$("updatedLine").textContent=
-        "Updated "+data.updated+" · checks daily for newly verified discoveries";
+        "Updated "+data.updated+" · checks weekly for newly verified discoveries";
       renderAll();
       if(token())pullRemote();
     })

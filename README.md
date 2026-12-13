@@ -26,10 +26,10 @@ check things off on your phone as you play.
   removes the token from that device.
 - No token? Everything still works locally, exactly as above.
 
-## How daily updates work
+## How weekly updates work
 
 The discovery catalog lives in `data.json`, which the page fetches fresh
-on every load (cache-busted). The catalog is checked daily for newly
+on every load (cache-busted). The catalog is checked weekly for newly
 verified discoveries and chapter confirmations; updates only touch
 `data.json` (new finds arrive with a **New** badge).
 
