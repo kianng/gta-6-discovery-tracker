@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GTA 6 Discovery Tracker</title>
+<meta name="description" content="Tick off GTA 6 secrets, loot, references and underwater discoveries as you play. Progress syncs across devices.">
+<meta name="theme-color" content="#0b0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GTA 6 Tracker">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e1a'/%3E%3Ccircle cx='32' cy='26' r='13' fill='none' stroke='%23ff2e88' stroke-width='4'/%3E%3Cpath d='M32 39 L32 54 M22 54 H42' stroke='%2322d3ee' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0e1a; --bg2:#11162a; --card:#151b33; --card2:#1a2140;
+  --text:#f2f4ff; --muted:#9aa3c7; --line:#262f52;
+  --pink:#ff2e88; --cyan:#22d3ee; --gold:#ffc857; --red:#ff4d5e; --green:#34d399;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+html[data-theme="light"]{
+  --bg:#f4f1fb; --bg2:#ece7f8; --card:#ffffff; --card2:#f7f4ff;
+  --text:#181c33; --muted:#5b6285; --line:#ddd6f2;
+  --pink:#d81b6c; --cyan:#0284c7; --gold:#b45309; --red:#dc2626; --green:#059669;
+  --shadow:0 10px 30px rgba(80,60,160,.12);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:
+    radial-gradient(900px 420px at 85% -80px, rgba(255,46,136,.22), transparent 60%),
+    radial-gradient(800px 420px at -10% 0, rgba(34,211,238,.18), transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 320px);
+  min-height:100vh;
+}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:clamp(28px,7vw,44px);line-height:1.02;letter-spacing:-.02em}
+h1 .neon{color:var(--pink);text-shadow:0 0 18px rgba(255,46,136,.45)}
+h1 .cyan{color:var(--cyan)}
+.sub{color:var(--muted);margin:8px 0 0;font-size:15px}
+.icon-btn{
+  flex:0 0 auto;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-size:19px;cursor:pointer;box-shadow:var(--shadow)
+}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:16px;box-shadow:var(--shadow)}
+.progress-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.progress-grid{grid-template-columns:1fr}}
+.progress-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:7px}
+.progress-label strong{color:var(--text);font-size:15px}
+.bar{height:10px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .35s ease}
+.bar.avail>i{background:linear-gradient(90deg,var(--green),var(--cyan))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
+.label:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chip,.btn{
+  border:1px solid var(--line);background:var(--card2);color:var(--text);
+  padding:9px 13px;border-radius:99px;font-size:14px;cursor:pointer;min-height:40px
+}
+.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{
+  background:linear-gradient(90deg,var(--pink),#8b5cf6);border-color:transparent;color:#fff;font-weight:650
+}
+.btn.primary{background:linear-gradient(90deg,var(--pink),#8b5cf6);border-color:transparent;color:#fff;font-weight:650}
+.btn.danger{color:var(--red)}
+input[type="search"],input[type="password"],input[type="text"]{
+  width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);
+  background:var(--bg2);color:var(--text);font-size:16px;outline:none
+}
+input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.2)}
+.sync-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#syncStatus{font-size:14px;color:var(--muted)}
+#syncStatus.ok{color:var(--green)} #syncStatus.warn{color:var(--gold)} #syncStatus.err{color:var(--red)}
+#syncPanel{display:none} #syncPanel.open{display:block}
+#syncPanel ol{margin:8px 0 12px;padding-left:22px;color:var(--muted);line-height:1.55;font-size:14px}
+#syncPanel a{color:var(--cyan)}
+.note-small{font-size:13px;color:var(--muted);line-height:1.5}
+h2.section{font-size:20px;margin:26px 2px 4px;letter-spacing:-.01em}
+h3.subsection{font-size:14px;color:var(--muted);margin:18px 2px 8px;letter-spacing:.06em;text-transform:uppercase}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.counters{grid-template-columns:1fr}}
+.counter{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.counter .name{font-weight:620;font-size:15px}
+.counter .target{color:var(--muted);font-size:12px;margin-top:2px}
+.stepper{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.stepper button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:19px;cursor:pointer}
+.stepper input{width:58px;padding:9px 4px;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:16px}
+.stepper .max{color:var(--muted);font-size:13px}
+.card{
+  display:flex;gap:13px;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:15px;margin-top:10px;box-shadow:var(--shadow)
+}
+.card.later{opacity:.52}
+.card.done{border-color:rgba(52,211,153,.45)}
+.tick{flex:0 0 auto;padding-top:2px}
+.tick input{appearance:none;-webkit-appearance:none;width:34px;height:34px;border-radius:11px;border:2px solid var(--line);background:var(--bg2);cursor:pointer;display:grid;place-content:center;margin:0}
+.tick input:checked{background:linear-gradient(135deg,var(--green),var(--cyan));border-color:transparent}
+.tick input:checked::after{content:"✓";color:#fff;font-size:21px;font-weight:800;line-height:1}
+.card-main{flex:1;min-width:0}
+.card-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card h3{margin:0;font-size:17px;letter-spacing:-.01em}
+.card.done h3{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--green)}
+.badge{font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.chapter{color:var(--cyan);border-color:rgba(34,211,238,.4)}
+.badge.missable{color:#fff;background:var(--red);border-color:transparent}
+.badge.new{color:#1a1200;background:var(--gold);border-color:transparent}
+.loc{color:var(--text);font-size:14px;margin-top:6px}
+.detail{color:var(--muted);font-size:14px;line-height:1.5;margin-top:4px}
+.reward{font-size:14px;margin-top:7px;color:var(--gold)}
+.reward::before{content:"◆ ";font-size:11px}
+.card .note{margin-top:10px;padding:9px 11px;font-size:14px;border-radius:11px}
+.source{font-size:13px;color:var(--cyan);text-decoration:none}
+.empty{text-align:center;color:var(--muted);padding:42px 16px}
+footer{margin-top:36px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
+footer a{color:var(--cyan);text-decoration:none;word-break:break-all}
+.loading{text-align:center;color:var(--muted);padding:48px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span class="neon">GTA 6</span> <span class="cyan">Discovery</span><br>Tracker</h1>
+      <p class="sub">Secrets, loot, references &amp; underwater finds — tick them off as you play.</p>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark / light theme" title="Dark / light">◐</button>
+  </header>
+
+  <section class="panel" aria-label="Progress">
+    <div class="progress-grid">
+      <div>
+        <div class="progress-label"><span>Overall</span><strong id="overallText">–</strong></div>
+        <div class="bar"><i id="overallBar"></i></div>
+      </div>
+      <div>
+        <div class="progress-label"><span id="availLabel">Available now</span><strong id="availText">–</strong></div>
+        <div class="bar avail"><i id="availBar"></i></div>
+      </div>
+    </div>
+    <div class="sync-line" style="margin-top:14px">
+      <span id="syncStatus">Not set up</span>
+      <div class="row">
+        <button class="btn" id="syncToggleBtn">Set up sync</button>
+        <button class="btn" id="exportBtn">Export</button>
+        <button class="btn" id="importBtn">Import</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <div id="syncPanel">
+      <p class="label" style="margin-top:16px">Sync across devices (GitHub)</p>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> and create a fine-grained token.</li>
+        <li>Repository access: <strong>Only select repositories</strong> → <strong>gta-6-discovery-tracker</strong>.</li>
+        <li>Permissions: <strong>Contents = Read and write</strong>. Generate, copy, and paste it below — once per device.</li>
+      </ol>
+      <input type="password" id="tokenInput" placeholder="Paste token (github_pat_…)" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <p class="note-small">The token is stored only in this browser and sent only to api.github.com. Progress syncs to <code>progress.json</code> on the repo's <code>progress</code> branch. It is never included in exports.</p>
+      <div class="row">
+        <button class="btn primary" id="saveTokenBtn">Save &amp; sync</button>
+        <button class="btn danger" id="disconnectBtn">Disconnect</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Controls">
+    <p class="label">I'm on chapter</p>
+    <div class="seg" id="chapterSeg" role="group" aria-label="Current chapter"></div>
+    <p class="label">View</p>
+    <div class="seg" id="viewSeg" role="group" aria-label="View">
+      <button data-view="category" aria-pressed="true">By category</button>
+      <button data-view="chapter" aria-pressed="false">By chapter</button>
+    </div>
+    <p class="label">Search</p>
+    <input type="search" id="search" placeholder="Search finds, places, rewards…" autocomplete="off">
+    <p class="label">Show</p>
+    <div class="row" id="statusFilters"></div>
+    <p class="label">Category</p>
+    <div class="row" id="categoryFilters"></div>
+  </section>
+
+  <h2 class="section">Counters</h2>
+  <h3 class="subsection">WAiNK — any 100 of 108 for 100%</h3>
+  <div class="counters" id="wainkCounters"></div>
+  <h3 class="subsection">Discovery Log</h3>
+  <div class="counters" id="logCounters"></div>
+
+  <main id="list"><div class="loading">Loading discoveries…</div></main>
+
+  <section class="panel" aria-label="Danger zone">
+    <div class="row" style="justify-content:space-between">
+      <span class="note-small">Progress saves on this device instantly, and syncs when set up.</span>
+      <button class="btn danger" id="resetBtn">Reset progress</button>
+    </div>
+  </section>
+
+  <footer>
+    <div id="updatedLine">Updated – · checks daily for newly verified discoveries</div>
+    <div>
+      Sources:
+      <a href="https://gta6art.com/gta-6-easter-eggs" target="_blank" rel="noopener">gta6art.com/gta-6-easter-eggs</a> ·
+      <a href="https://www.powerpyx.com/gta-6-all-underwater-discoveries-locations" target="_blank" rel="noopener">powerpyx.com/gta-6-all-underwater-discoveries-locations</a> ·
+      <a href="https://sixthstar.net/guides/gta-6-waink-guide/" target="_blank" rel="noopener">sixthstar.net/guides/gta-6-waink-guide</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* TESTABLE START */
+function emptyState(){return {done:{},notes:{},counters:{},chapter:{v:"3",ts:0}};}
+function isEntry(x){return x&&typeof x==="object"&&"v" in x&&typeof x.ts==="number";}
+function migrateState(raw){
+  var s=emptyState();
+  if(!raw||typeof raw!=="object")return s;
+  var k;
+  if(raw.done)for(k in raw.done){var d=raw.done[k];
+    s.done[k]=isEntry(d)?{v:!!d.v,ts:d.ts}:{v:!!d,ts:0};}
+  if(raw.notes)for(k in raw.notes){var n=raw.notes[k];
+    s.notes[k]=isEntry(n)?{v:String(n.v==null?"":n.v),ts:n.ts}:{v:String(n==null?"":n),ts:0};}
+  if(raw.counters)for(k in raw.counters){var c=raw.counters[k];
+    s.counters[k]=isEntry(c)?{v:Number(c.v)||0,ts:c.ts}:{v:Number(c)||0,ts:0};}
+  if(raw.chapter!=null){
+    s.chapter=isEntry(raw.chapter)?{v:String(raw.chapter.v),ts:raw.chapter.ts}:{v:String(raw.chapter),ts:0};
+  }
+  return s;
+}
+function mergeStates(a,b){
+  a=migrateState(a);b=migrateState(b);
+  var out=emptyState(),sections=["done","notes","counters"],i,j,k;
+  for(i=0;i<sections.length;i++){var sec=sections[i],keys={};
+    for(k in a[sec])keys[k]=1;
+    for(k in b[sec])keys[k]=1;
+    for(k in keys){
+      var x=a[sec][k],y=b[sec][k];
+      out[sec][k]=(!y||(x&&x.ts>=y.ts))?x:y;
+    }
+  }
+  out.chapter=(a.chapter.ts>=b.chapter.ts)?a.chapter:b.chapter;
+  return out;
+}
+function utf8ToBase64(str){
+  var bytes=new TextEncoder().encode(str),bin="",CHUNK=0x8000,i;
+  for(i=0;i<bytes.length;i+=CHUNK){
+    bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CHUNK));
+  }
+  return btoa(bin);
+}
+function base64ToUtf8(b64){
+  var bin=atob(String(b64).replace(/\s/g,"")),bytes=new Uint8Array(bin.length),i;
+  for(i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+/* TESTABLE END */
+
+var LS_KEY="gta6-tracker-v1", TOKEN_KEY="gta6-tracker-token", THEME_KEY="gta6-tracker-theme";
+var REPO="kianng/gta-6-discovery-tracker";
+var API="https://api.github.com/repos/"+REPO+"/contents/progress.json";
+var REF_API="https://api.github.com/repos/"+REPO+"/git/ref/heads/main";
+var REFS_API="https://api.github.com/repos/"+REPO+"/git/refs";
+
+var CATEGORIES=[
+  {key:"secrets",label:"Biggest Secrets"},
+  {key:"loot",label:"Unique Loot & Useful Finds"},
+  {key:"references",label:"References & Weird Encounters"},
+  {key:"underwater",label:"Underwater Discoveries"}
+];
+var CHAPTERS=[
+  {v:"1",label:"1"},{v:"2",label:"2"},{v:"3",label:"3"},{v:"4",label:"4"},{v:"5",label:"5"},
+  {v:"post-story",label:"Post-story"}
+];
+var COUNTERS=[
+  {key:"waink-landmarks",label:"Landmarks",max:31,group:"waink"},
+  {key:"waink-curiosities",label:"Curiosities",max:35,group:"waink"},
+  {key:"waink-sculptures",label:"Sculptures",max:23,group:"waink"},
+  {key:"waink-billboards",label:"Peewees Billboards",max:4,group:"waink"},
+  {key:"waink-no-flusher-tags",label:"No Flusher Tags",max:15,group:"waink"},
+  {key:"log-vehicles",label:"Vehicles",max:277,target:200,group:"log"},
+  {key:"log-weapons",label:"Weapons",max:66,target:50,group:"log"},
+  {key:"log-animals",label:"Animals",max:255,target:100,group:"log"}
+];
+
+var items=[], state=loadLocal(), view="category", statusFilter="all", categoryFilter="all", query="";
+var remoteSha=null, pushTimer=null, syncing=false;
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function loadLocal(){
+  try{return migrateState(JSON.parse(localStorage.getItem(LS_KEY)||"null"));}
+  catch(e){return emptyState();}
+}
+function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+function token(){try{return localStorage.getItem(TOKEN_KEY)||"";}catch(e){return "";}}
+function isDone(slug){var d=state.done[slug];return !!(d&&d.v);}
+function noteOf(slug){var n=state.notes[slug];return n?String(n.v||""):"";}
+function counterOf(key){var c=state.counters[key];return c?Number(c.v)||0:0;}
+function chapterRank(v){
+  if(v==="any"||v==="unconfirmed")return 0;
+  if(v==="post-story")return 6;
+  var n=parseInt(v,10);return isNaN(n)?0:n;
+}
+function availableNow(item){
+  if(item.chapter==="any"||item.chapter==="unconfirmed")return true;
+  return chapterRank(item.chapter)<=chapterRank(state.chapter.v);
+}
+function chapterBadge(item){
+  if(item.chapter==="any")return "Any chapter";
+  if(item.chapter==="unconfirmed")return "Chapter ?";
+  if(item.chapter==="post-story")return "Post-story";
+  return "Ch "+item.chapter;
+}
+function changed(){saveLocal();schedulePush();}
+
+/* ---------- sync ---------- */
+function setSync(text,cls){
+  var el=$("syncStatus");el.textContent=text;el.className=cls||"";
+  $("syncToggleBtn").textContent=token()?"Sync settings":"Set up sync";
+}
+function ghHeaders(){
+  return {"Authorization":"Bearer "+token(),"Accept":"application/vnd.github+json",
+          "X-GitHub-Api-Version":"2022-11-28"};
+}
+function schedulePush(){
+  if(!token()){setSync("Not set up");return;}
+  setSync("Syncing…");
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(function(){pushRemote(false);},2000);
+}
+function pullRemote(){
+  if(!token()){setSync("Not set up");return Promise.resolve();}
+  setSync("Syncing…");
+  return fetch(API+"?ref=progress",{headers:ghHeaders(),cache:"no-store"})
+    .then(function(r){
+      if(r.status===404){remoteSha=null;return pushRemote(false);}
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      return r.json().then(function(j){
+        remoteSha=j.sha||null;
+        var remote=migrateState(JSON.parse(base64ToUtf8(j.content||"")));
+        var before=JSON.stringify(state);
+        state=mergeStates(state,remote);
+        saveLocal();renderAll();
+        if(JSON.stringify(state)!==JSON.stringify(remote))return pushRemote(false);
+        if(before!==JSON.stringify(state))renderAll();
+        setSync("Synced ✓","ok");
+      });
+    })
+    .catch(function(e){handleSyncError(e);});
+}
+function createProgressBranch(){
+  return fetch(REF_API,{headers:ghHeaders(),cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+    .then(function(j){
+      return fetch(REFS_API,{method:"POST",headers:ghHeaders(),
+        body:JSON.stringify({ref:"refs/heads/progress",sha:j.object.sha})});
+    })
+    .then(function(r){
+      if(r.ok||r.status===422)return; /* 422 = branch already exists */
+      throw new Error("HTTP "+r.status);
+    });
+}
+function putRemote(){
+  var body={message:"Update GTA 6 tracker progress",
+            content:utf8ToBase64(JSON.stringify(state,null,2)),
+            branch:"progress"};
+  if(remoteSha)body.sha=remoteSha;
+  return fetch(API,{method:"PUT",headers:ghHeaders(),body:JSON.stringify(body)});
+}
+function pushRemote(isRetry){
+  if(!token()){setSync("Not set up");return Promise.resolve();}
+  if(syncing&&!isRetry){schedulePush();return Promise.resolve();}
+  syncing=true;setSync("Syncing…");
+  /* Always GET + merge before PUT so a stale device can't clobber newer
+     progress from another device (a matching sha alone wouldn't stop that). */
+  var ensureSha=fetch(API+"?ref=progress",{headers:ghHeaders(),cache:"no-store"})
+    .then(function(r){
+      if(r.status===404){remoteSha=null;return null;}
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      return r.json();
+    })
+    .then(function(j){
+      if(!j)return;
+      remoteSha=j.sha||null;
+      var before=JSON.stringify(state);
+      state=mergeStates(state,migrateState(JSON.parse(base64ToUtf8(j.content||""))));
+      if(JSON.stringify(state)!==before){saveLocal();renderAll();}
+    });
+  return ensureSha.then(putRemote).then(function(r){
+    if(r.ok)return r.json().then(function(j){
+      if(j.content&&j.content.sha)remoteSha=j.content.sha;
+      setSync("Synced ✓","ok");
+    });
+    if(r.status===409&&!isRetry){
+      /* sha conflict: re-GET, merge, re-PUT once */
+      return fetch(API+"?ref=progress",{headers:ghHeaders(),cache:"no-store"})
+        .then(function(gr){if(!gr.ok)throw new Error("HTTP "+gr.status);return gr.json();})
+        .then(function(j){
+          remoteSha=j.sha||null;
+          state=mergeStates(state,migrateState(JSON.parse(base64ToUtf8(j.content||""))));
+          saveLocal();renderAll();
+          syncing=false;
+          return pushRemote(true);
+        });
+    }
+    if((r.status===404||r.status===422)&&!isRetry){
+      /* progress branch likely doesn't exist yet: create it, then PUT */
+      return createProgressBranch().then(function(){
+        remoteSha=null;syncing=false;return pushRemote(true);
+      });
+    }
+    throw new Error("HTTP "+r.status);
+  }).catch(function(e){handleSyncError(e);})
+    .then(function(){syncing=false;});
+}
+function handleSyncError(e){
+  syncing=false;
+  var msg=String(e&&e.message||e);
+  if(!navigator.onLine||/Failed to fetch|NetworkError|Load failed/i.test(msg)){
+    setSync("Offline – saved locally","warn");
+  }else if(/HTTP 401|HTTP 403/.test(msg)){
+    setSync("Sync failed – check token","err");
+  }else{
+    setSync("Sync failed – saved locally","err");
+  }
+}
+window.addEventListener("online",function(){if(token())pullRemote();});
+window.addEventListener("offline",function(){if(token())setSync("Offline – saved locally","warn");});
+
+/* ---------- rendering ---------- */
+function renderProgress(){
+  var total=items.length,done=items.filter(function(i){return isDone(i.slug);}).length;
+  var avail=items.filter(availableNow);
+  var availDone=avail.filter(function(i){return isDone(i.slug);}).length;
+  $("overallText").textContent=done+" / "+total;
+  $("overallBar").style.width=(total?Math.round(done/total*100):0)+"%";
+  var chLabel=state.chapter.v==="post-story"?"post-story":"Chapter "+state.chapter.v;
+  $("availLabel").textContent="Available now ("+chLabel+")";
+  $("availText").textContent=availDone+" / "+avail.length;
+  $("availBar").style.width=(avail.length?Math.round(availDone/avail.length*100):0)+"%";
+}
+function renderChapters(){
+  $("chapterSeg").innerHTML=CHAPTERS.map(function(c){
+    return '<button data-chapter="'+c.v+'" aria-pressed="'+(state.chapter.v===c.v)+'">'+c.label+"</button>";
+  }).join("");
+}
+function renderFilters(){
+  var statuses=[["all","All"],["available","Available now"],["todo","To do"],["done","Done"]];
+  $("statusFilters").innerHTML=statuses.map(function(s){
+    return '<button class="chip" data-status="'+s[0]+'" aria-pressed="'+(statusFilter===s[0])+'">'+s[1]+"</button>";
+  }).join("");
+  var cats=[{key:"all",label:"All categories"}].concat(CATEGORIES);
+  $("categoryFilters").innerHTML=cats.map(function(c){
+    return '<button class="chip" data-category="'+c.key+'" aria-pressed="'+(categoryFilter===c.key)+'">'+esc(c.label)+"</button>";
+  }).join("");
+}
+function renderCounters(){
+  ["waink","log"].forEach(function(group){
+    $(group==="waink"?"wainkCounters":"logCounters").innerHTML=
+      COUNTERS.filter(function(c){return c.group===group;}).map(function(c){
+        var target=c.target?("Target "+c.target+" of "+c.max):("of "+c.max);
+        return '<div class="counter"><div><div class="name">'+esc(c.label)+
+          '</div><div class="target">'+target+'</div></div>'+
+          '<div class="stepper"><button data-counter="'+c.key+'" data-delta="-1" aria-label="Decrease '+esc(c.label)+'">−</button>'+
+          '<input type="number" inputmode="numeric" min="0" max="'+c.max+'" value="'+counterOf(c.key)+
+          '" data-counter-input="'+c.key+'" aria-label="'+esc(c.label)+' count">'+
+          '<span class="max">/ '+c.max+'</span>'+
+          '<button data-counter="'+c.key+'" data-delta="1" aria-label="Increase '+esc(c.label)+'">+</button></div></div>';
+      }).join("");
+  });
+}
+function matches(item){
+  if(categoryFilter!=="all"&&item.category!==categoryFilter)return false;
+  if(statusFilter==="available"&&!availableNow(item))return false;
+  if(statusFilter==="todo"&&isDone(item.slug))return false;
+  if(statusFilter==="done"&&!isDone(item.slug))return false;
+  if(query){
+    var hay=(item.name+" "+(item.location||"")+" "+(item.detail||"")+" "+
+             (item.reward||"")+" "+(item.county||"")+" "+item.category).toLowerCase();
+    if(hay.indexOf(query)===-1)return false;
+  }
+  return true;
+}
+function cardHtml(item){
+  var done=isDone(item.slug),later=!availableNow(item);
+  var badges='<span class="badge chapter">'+esc(chapterBadge(item))+"</span>";
+  if(item.county)badges+='<span class="badge">'+esc(item.county)+"</span>";
+  if(item.missable)badges+='<span class="badge missable">Missable</span>';
+  if(item.isNew)badges+='<span class="badge new">New</span>';
+  var source=item.sourceUrl?' · <a class="source" href="'+esc(item.sourceUrl)+
+    '" target="_blank" rel="noopener">Source ↗</a>':"";
+  return '<article class="card'+(done?" done":"")+(later?" later":"")+'">'+
+    '<label class="tick"><input type="checkbox" data-tick="'+esc(item.slug)+'"'+(done?" checked":"")+
+      ' aria-label="Mark '+esc(item.name)+' done"></label>'+
+    '<div class="card-main"><div class="card-top"><h3>'+esc(item.name)+"</h3>"+badges+"</div>"+
+    (item.location?'<div class="loc">📍 '+esc(item.location)+"</div>":"")+
+    (item.detail?'<div class="detail">'+esc(item.detail)+source+"</div>":
+      (source?'<div class="detail">'+source+"</div>":""))+
+    (item.reward?'<div class="reward">'+esc(item.reward)+"</div>":"")+
+    '<input class="note" type="text" placeholder="Add a note…" value="'+esc(noteOf(item.slug))+
+      '" data-note="'+esc(item.slug)+'" aria-label="Note for '+esc(item.name)+'">'+
+    "</div></article>";
+}
+function groupHtml(title,groupItems,subtitle){
+  if(!groupItems.length)return "";
+  var done=groupItems.filter(function(i){return isDone(i.slug);}).length;
+  var html='<h2 class="section">'+esc(title)+' <span style="color:var(--muted);font-size:14px">'+
+    done+" / "+groupItems.length+"</span></h2>";
+  if(subtitle)html+='<p class="note-small" style="margin:2px 2px 0">'+esc(subtitle)+"</p>";
+  html+=groupItems.map(cardHtml).join("");
+  return html;
+}
+function renderList(){
+  var visible=items.filter(matches),html="";
+  if(view==="category"){
+    CATEGORIES.forEach(function(cat){
+      var inCat=visible.filter(function(i){return i.category===cat.key;});
+      if(cat.key==="underwater"&&inCat.length){
+        var done=inCat.filter(function(i){return isDone(i.slug);}).length;
+        html+='<h2 class="section">'+esc(cat.label)+' <span style="color:var(--muted);font-size:14px">'+
+          done+" / "+inCat.length+"</span></h2>";
+        var counties=[];
+        inCat.forEach(function(i){if(counties.indexOf(i.county)===-1)counties.push(i.county);});
+        counties.forEach(function(county){
+          var inCounty=inCat.filter(function(i){return i.county===county;});
+          html+='<h3 class="subsection">'+esc(county||"")+"</h3>"+inCounty.map(cardHtml).join("");
+        });
+      }else{
+        html+=groupHtml(cat.label,inCat);
+      }
+    });
+  }else{
+    CHAPTERS.forEach(function(c){
+      html+=groupHtml(c.v==="post-story"?"Post-story":"Chapter "+c.v,
+        visible.filter(function(i){return i.chapter===c.v;}));
+    });
+    html+=groupHtml("Any chapter",visible.filter(function(i){return i.chapter==="any";}));
+    html+=groupHtml("Chapter unconfirmed",
+      visible.filter(function(i){return i.chapter==="unconfirmed";}),
+      "No guide confirms a chapter gate for these yet — they may be reachable now.");
+    /* anything with an unexpected chapter value still shows up */
+    var known=CHAPTERS.map(function(c){return c.v;}).concat(["any","unconfirmed"]);
+    html+=groupHtml("Other",visible.filter(function(i){return known.indexOf(i.chapter)===-1;}));
+  }
+  $("list").innerHTML=html||'<div class="empty">Nothing matches. Try clearing the search or filters.</div>';
+}
+function renderAll(){renderProgress();renderChapters();renderFilters();renderCounters();renderList();}
+
+/* ---------- events ---------- */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  var ch=t.closest("[data-chapter]");
+  if(ch){state.chapter={v:ch.getAttribute("data-chapter"),ts:Date.now()};changed();renderAll();return;}
+  var vw=t.closest("[data-view]");
+  if(vw){view=vw.getAttribute("data-view");
+    document.querySelectorAll("[data-view]").forEach(function(b){
+      b.setAttribute("aria-pressed",String(b.getAttribute("data-view")===view));});
+    renderList();return;}
+  var st=t.closest("[data-status]");
+  if(st){statusFilter=st.getAttribute("data-status");renderFilters();renderList();return;}
+  var cf=t.closest("[data-category]");
+  if(cf){categoryFilter=cf.getAttribute("data-category");renderFilters();renderList();return;}
+  var step=t.closest("[data-counter]");
+  if(step){
+    var key=step.getAttribute("data-counter");
+    var def=COUNTERS.filter(function(c){return c.key===key;})[0];
+    var next=Math.max(0,Math.min(def.max,counterOf(key)+Number(step.getAttribute("data-delta"))));
+    state.counters[key]={v:next,ts:Date.now()};changed();renderCounters();return;
+  }
+});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.matches("[data-tick]")){
+    state.done[t.getAttribute("data-tick")]={v:t.checked,ts:Date.now()};
+    changed();renderProgress();renderList();return;
+  }
+  if(t.matches("[data-counter-input]")){
+    var key=t.getAttribute("data-counter-input");
+    var def=COUNTERS.filter(function(c){return c.key===key;})[0];
+    var next=Math.max(0,Math.min(def.max,parseInt(t.value,10)||0));
+    state.counters[key]={v:next,ts:Date.now()};changed();renderCounters();
+  }
+});
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(t.matches("[data-note]")){
+    state.notes[t.getAttribute("data-note")]={v:t.value,ts:Date.now()};
+    changed(); /* no re-render: keep focus in the note field */
+  }
+  if(t.id==="search"){query=t.value.trim().toLowerCase();renderList();}
+});
+$("themeBtn").addEventListener("click",function(){
+  var next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",next);
+  try{localStorage.setItem(THEME_KEY,next);}catch(e){}
+  document.querySelector('meta[name="theme-color"]').setAttribute("content",next==="dark"?"#0b0e1a":"#f4f1fb");
+});
+$("syncToggleBtn").addEventListener("click",function(){
+  $("syncPanel").classList.toggle("open");
+});
+$("saveTokenBtn").addEventListener("click",function(){
+  var v=$("tokenInput").value.trim();
+  if(!v){alert("Paste a token first.");return;}
+  try{localStorage.setItem(TOKEN_KEY,v);}catch(e){}
+  $("tokenInput").value="";
+  remoteSha=null;
+  pullRemote();
+});
+$("disconnectBtn").addEventListener("click",function(){
+  try{localStorage.removeItem(TOKEN_KEY);}catch(e){}
+  remoteSha=null;clearTimeout(pushTimer);
+  setSync("Not set up");
+});
+$("exportBtn").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="gta6-progress.json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+});
+$("importBtn").addEventListener("click",function(){$("importFile").click();});
+$("importFile").addEventListener("change",function(){
+  var file=this.files&&this.files[0];this.value="";
+  if(!file)return;
+  file.text().then(function(text){
+    var imported=migrateState(JSON.parse(text));
+    state=mergeStates(state,imported);
+    changed();renderAll();
+    alert("Progress imported and merged.");
+  }).catch(function(){alert("That file doesn't look like a tracker progress export.");});
+});
+$("resetBtn").addEventListener("click",function(){
+  if(!confirm("Reset all ticks, notes and counters? This syncs to your other devices too."))return;
+  var now=Date.now(),fresh=emptyState();
+  items.forEach(function(i){
+    fresh.done[i.slug]={v:false,ts:now};
+    fresh.notes[i.slug]={v:"",ts:now};
+  });
+  COUNTERS.forEach(function(c){fresh.counters[c.key]={v:0,ts:now};});
+  fresh.chapter={v:"3",ts:now};
+  state=mergeStates(state,fresh);
+  changed();renderAll();
+});
+
+/* ---------- boot ---------- */
+(function boot(){
+  var savedTheme=null;
+  try{savedTheme=localStorage.getItem(THEME_KEY);}catch(e){}
+  var theme=savedTheme||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
+  document.documentElement.setAttribute("data-theme",theme);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content",theme==="dark"?"#0b0e1a":"#f4f1fb");
+  saveLocal(); /* persist migrated format */
+  setSync(token()?"Syncing…":"Not set up");
+  fetch("data.json?v="+Date.now(),{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+    .then(function(data){
+      items=Array.isArray(data.items)?data.items:[];
+      if(data.updated)$("updatedLine").textContent=
+        "Updated "+data.updated+" · checks daily for newly verified discoveries";
+      renderAll();
+      if(token())pullRemote();
+    })
+    .catch(function(){
+      $("list").innerHTML='<div class="empty">Couldn\'t load data.json. Check your connection and refresh.</div>';
+      renderProgress();renderChapters();renderFilters();renderCounters();
+      if(token())pullRemote();
+    });
+})();
+</script>
+</body>
+</html>
