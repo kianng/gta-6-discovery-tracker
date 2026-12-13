@@ -81,10 +81,16 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.2)}
 #search{flex:1;min-width:130px}
 
 /* ---------- map (real Leonida tiles, gtadb.org CC BY 4.0) ---------- */
-.map-shell{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#79a6c8;user-select:none;-webkit-user-select:none}
+.map-shell{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#6d9ec4;user-select:none;-webkit-user-select:none}
 #map{position:relative;display:block;width:100%;height:min(68vh,680px);min-height:420px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
 #map:active{cursor:grabbing}
-#tileLayer,#pinLayer{position:absolute;inset:0}
+#tileLayer,#labelLayer,#pinLayer{position:absolute;inset:0}
+#labelLayer{pointer-events:none;z-index:2}
+#pinLayer{z-index:3}
+.map-label{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;
+  font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#17324a;
+  text-shadow:0 1px 0 rgba(255,255,255,.85),0 -1px 0 rgba(255,255,255,.85),1px 0 0 rgba(255,255,255,.85),-1px 0 0 rgba(255,255,255,.85),0 2px 6px rgba(255,255,255,.6)}
+.map-label.small{font-weight:700;letter-spacing:.1em;color:#2c4a63}
 #tileLayer img{position:absolute;left:0;top:0;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .pin{position:absolute;left:0;top:0;width:40px;height:40px;margin:0;padding:0;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pin .pin-body{position:absolute;left:50%;top:50%;width:var(--pinSize,18px);height:var(--pinSize,18px);
@@ -104,7 +110,7 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.2)}
   background:var(--card);color:var(--text);font-size:20px;cursor:pointer;box-shadow:var(--shadow);opacity:.94
 }
 .legend{
-  position:absolute;left:10px;bottom:10px;z-index:5;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:72%;
+  position:absolute;left:10px;top:52px;z-index:5;display:flex;flex-wrap:wrap;gap:4px 10px;max-width:min(300px,62%);
   background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);
   border-radius:13px;padding:8px 11px;font-size:12px;color:var(--muted);backdrop-filter:blur(4px)
 }
@@ -113,7 +119,7 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.2)}
   border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:12.5px;color:var(--muted);backdrop-filter:blur(4px)
 }
 .map-count strong{color:var(--text)}
-.map-attr{position:absolute;right:8px;bottom:6px;z-index:5;font-size:10px;color:#123;background:rgba(255,255,255,.65);
+.map-attr{position:absolute;right:6px;bottom:5px;z-index:5;font-size:9.5px;color:#123;background:rgba(255,255,255,.65);
   padding:2px 7px;border-radius:8px}
 .map-attr a{color:#123}
 
@@ -165,8 +171,9 @@ h2.section .n{color:var(--muted);font-size:13px;font-weight:500}
 .reward{font-size:15px;margin-top:9px;color:var(--gold)}
 .reward::before{content:"◆ ";font-size:11px}
 .source{font-size:13px;color:var(--cyan);text-decoration:none}
-.sheet-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
-  background:var(--card2);color:var(--text);font-size:17px;cursor:pointer}
+.sheet-close{position:absolute;top:12px;right:12px;z-index:10;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-size:17px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);
+  display:grid;place-content:center;line-height:1}
 .big-tick{width:100%;margin-top:16px;padding:16px;border-radius:16px;border:1px solid var(--line);
   background:var(--card2);color:var(--text);font-size:17px;font-weight:700;cursor:pointer;min-height:56px}
 .big-tick.on{background:linear-gradient(90deg,var(--green),var(--cyan));border-color:transparent;color:#fff}
@@ -303,6 +310,7 @@ html.locked .wrap{visibility:hidden}
   <div class="map-shell">
     <div id="map" role="application" aria-label="Map of Leonida with discovery pins">
       <div id="tileLayer"></div>
+      <div id="labelLayer" aria-hidden="true"></div>
       <div id="pinLayer"></div>
     </div>
     <div class="map-count" id="mapCount">Loading…</div>
@@ -633,12 +641,18 @@ function mapRect(){return $("map").getBoundingClientRect();}
 function fitScale(){
   var r=mapRect();
   return Math.min(r.width/(FULL_BOUNDS[2]-FULL_BOUNDS[0]),
-                  r.height/(FULL_BOUNDS[3]-FULL_BOUNDS[1]))*0.99;
+                  r.height/(FULL_BOUNDS[3]-FULL_BOUNDS[1]))*0.95;
+}
+function fitTarget(){
+  /* cy nudged south so the state sits a little high, leaving clear
+     water under the Keys cluster for the attribution strip. */
+  return {cx:(FULL_BOUNDS[0]+FULL_BOUNDS[2])/2,
+          cy:(FULL_BOUNDS[1]+FULL_BOUNDS[3])/2-350,
+          scale:fitScale()};
 }
 function fitView(){
-  view.cx=(FULL_BOUNDS[0]+FULL_BOUNDS[2])/2;
-  view.cy=(FULL_BOUNDS[1]+FULL_BOUNDS[3])/2;
-  view.scale=fitScale();
+  var t=fitTarget();
+  view.cx=t.cx;view.cy=t.cy;view.scale=t.scale;
   viewAtFit=true;
   applyView();
 }
@@ -653,35 +667,88 @@ function gameToScreen(gx,gy){
 }
 function tileZoom(){
   var z=Math.round(Math.log2(8192*view.scale/170));
-  return Math.max(0,Math.min(6,z));
+  /* never below 1: the z0 underlay must exist to fill missing
+     ocean tiles at fit zoom on narrow screens */
+  return Math.max(1,Math.min(6,z));
 }
 function renderTiles(){
-  var r=mapRect(),z=tileZoom(),units=8192/Math.pow(2,z);
-  var gx0=view.cx-r.width/2/view.scale,gx1=view.cx+r.width/2/view.scale;
-  var gy0=view.cy-r.height/2/view.scale,gy1=view.cy+r.height/2/view.scale;
-  var tx0=Math.floor((gx0+16384)/units),tx1=Math.floor((gx1+16384)/units);
-  var ty0=Math.floor((16384-gy1)/units),ty1=Math.floor((16384-gy0)/units);
-  var range=TILE_RANGES[z],needed={},layer=$("tileLayer");
-  for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++){
-    if(tx<range[0][0]||tx>range[1][0]||ty<range[0][1]||ty>range[1][1])continue;
-    var key=z+"/"+ty+"/"+tx;
-    needed[key]=true;
-    var img=tileEls[key];
-    if(!img){
-      img=document.createElement("img");
-      img.alt="";img.draggable=false;
-      img.src=TILE_BASE+z+"/"+z+","+ty+","+tx+".jpg";
-      img.onerror=function(){this.style.display="none";};
-      tileEls[key]=img;
-      layer.appendChild(img);
+  var r=mapRect(),z=tileZoom(),needed={},layer=$("tileLayer");
+  /* Render the current zoom plus coarser underlay levels (z-1 and z0).
+     The gtadb set omits some pure-ocean tiles at finer zooms — the
+     underlay fills those holes with lower-res water/land instead of
+     leaving flat background rectangles at the edges. */
+  var levels=[0];
+  if(z-1>0)levels.push(z-1);
+  if(z>0)levels.push(z);
+  levels.forEach(function(lz){
+    var units=8192/Math.pow(2,lz);
+    var gx0=view.cx-r.width/2/view.scale,gx1=view.cx+r.width/2/view.scale;
+    var gy0=view.cy-r.height/2/view.scale,gy1=view.cy+r.height/2/view.scale;
+    /* one-tile margin beyond every viewport edge */
+    var tx0=Math.floor((gx0+16384)/units)-1,tx1=Math.floor((gx1+16384)/units)+1;
+    var ty0=Math.floor((16384-gy1)/units)-1,ty1=Math.floor((16384-gy0)/units)+1;
+    var range=TILE_RANGES[lz];
+    for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++){
+      if(tx<range[0][0]||tx>range[1][0]||ty<range[0][1]||ty>range[1][1])continue;
+      var key=lz+"/"+ty+"/"+tx;
+      needed[key]=true;
+      var img=tileEls[key];
+      if(!img){
+        img=document.createElement("img");
+        img.alt="";img.draggable=false;
+        img.src=TILE_BASE+lz+"/"+lz+","+ty+","+tx+".jpg";
+        img.onerror=function(){this.style.display="none";};
+        tileEls[key]=img;
+        layer.appendChild(img);
+      }
+      var tileGx=tx*units-16384,tileGy=16384-ty*units;
+      var pos=gameToScreen(tileGx,tileGy),size=units*view.scale;
+      img.style.width=(size+1)+"px";img.style.height=(size+1)+"px";
+      img.style.zIndex=lz+1;
+      img.style.transform="translate("+pos[0]+"px,"+pos[1]+"px)";
     }
-    var tileGx=tx*units-16384,tileGy=16384-ty*units;
-    var pos=gameToScreen(tileGx,tileGy),size=units*view.scale;
-    img.style.width=(size+1)+"px";img.style.height=(size+1)+"px";
-    img.style.transform="translate("+pos[0]+"px,"+pos[1]+"px)";
-  }
+  });
   Object.keys(tileEls).forEach(function(key){
     if(!needed[key]){tileEls[key].remove();delete tileEls[key];}
+  });
+}
+/* Place labels (tiles carry none). Game coords from gtadb place data. */
+var MAP_LABELS=[
+  {name:"Mount Kalaga",gx:-3909,gy:6800},
+  {name:"Port Gellhorn",gx:-6428,gy:4150},
+  {name:"Ambrosia",gx:-2975,gy:4150},
+  {name:"Vice City",gx:-1150,gy:1150},
+  {name:"Grassrivers",gx:-3994,gy:-3650},
+  {name:"Hamlet",gx:-2568,gy:-3250,small:true},
+  {name:"Capri",gx:-6720,gy:820,small:true},
+  {name:"Leonida Keys",gx:-3550,gy:-5050},
+  {name:"Key Lento",gx:-2550,gy:-6400,small:true}
+];
+var labelEls=null;
+function positionLabels(){
+  var layer=$("labelLayer");
+  if(!labelEls){
+    labelEls=MAP_LABELS.map(function(l){
+      var el=document.createElement("div");
+      el.className="map-label"+(l.small?" small":"");
+      el.textContent=l.name;
+      layer.appendChild(el);
+      return {el:el,gx:l.gx,gy:l.gy,small:!!l.small};
+    });
+  }
+  var r=mapRect();
+  /* fade out toward street level so labels never clutter pins */
+  var fade=view.scale<=0.12?1:Math.max(0,1-(view.scale-0.12)/0.08);
+  labelEls.forEach(function(rec){
+    var pos=gameToScreen(rec.gx,rec.gy);
+    var off=pos[0]<-90||pos[1]<-30||pos[0]>r.width+90||pos[1]>r.height+30;
+    rec.el.style.display=(off||fade<=0)?"none":"";
+    if(off||fade<=0)return;
+    var size=rec.small?Math.max(9,Math.min(13,view.scale*150))
+                      :Math.max(10.5,Math.min(17,view.scale*185));
+    rec.el.style.fontSize=size+"px";
+    rec.el.style.opacity=String(fade);
+    rec.el.style.transform="translate("+(pos[0])+"px,"+(pos[1])+"px) translate(-50%,-50%)";
   });
 }
 function positionPins(){
@@ -701,6 +768,7 @@ function positionPins(){
 function applyView(){
   clampView();
   renderTiles();
+  positionLabels();
   positionPins();
 }
 function zoomAt(clientX,clientY,factor){
@@ -721,6 +789,8 @@ function flyTo(bounds){
   var target={cx:(bounds[0]+bounds[2])/2,cy:(bounds[1]+bounds[3])/2,
               scale:Math.min(r.width/bw,r.height/bh)*0.96};
   var full=bounds===FULL_BOUNDS;
+  if(full)target=fitTarget();
+  else target.scale=Math.max(target.scale,fitScale()*1.7);
   viewAtFit=full;
   var start={cx:view.cx,cy:view.cy,scale:view.scale},t0=performance.now();
   var logStart=Math.log(start.scale),logTarget=Math.log(target.scale);
@@ -738,11 +808,30 @@ function flyTo(bounds){
 function areaBounds(area){
   var pts=items.filter(function(i){return i.area===area&&typeof i.gx==="number";});
   if(!pts.length)return FULL_BOUNDS;
+  function median(vals){
+    var a=vals.slice().sort(function(x,y){return x-y;});
+    return a[Math.floor(a.length/2)];
+  }
+  var mx=median(pts.map(function(i){return i.gx;}));
+  var my=median(pts.map(function(i){return i.gy;}));
+  /* Some areas have far-flung pins (e.g. Leonida Keys items plotted up
+     in Kelly/Vice-Dale waters); fitting all of them made the bounds
+     wider than the whole state, so the chip never zoomed. Fit the
+     cluster around the median pin instead. */
+  var cluster=pts.filter(function(i){
+    return Math.hypot(i.gx-mx,i.gy-my)<=5200;
+  });
+  if(cluster.length>=3)pts=cluster;
   var xs=pts.map(function(i){return i.gx;}),ys=pts.map(function(i){return i.gy;});
   var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);
   var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
   var padX=Math.max(500,(x1-x0)*0.22),padY=Math.max(500,(y1-y0)*0.22);
-  return [x0-padX,y0-padY,x1+padX,y1+padY];
+  x0-=padX;x1+=padX;y0-=padY;y1+=padY;
+  /* cap the fitted span so a spread-out area still zooms in */
+  var MAX_SPAN=9500,cx=(x0+x1)/2,cy=(y0+y1)/2;
+  if(x1-x0>MAX_SPAN){x0=cx-MAX_SPAN/2;x1=cx+MAX_SPAN/2;}
+  if(y1-y0>MAX_SPAN){y0=cy-MAX_SPAN/2;y1=cy+MAX_SPAN/2;}
+  return [x0,y0,x1,y1];
 }
 function initMapGestures(){
   var map=$("map"),pointers={},dragDist=0,lastPinch=0,downAt=0;
