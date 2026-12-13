@@ -67,7 +67,7 @@ h1 .cyan{color:var(--cyan)}
 }
 .btn.primary{background:linear-gradient(90deg,var(--pink),#8b5cf6);border-color:transparent;color:#fff;font-weight:650}
 .btn.danger{color:var(--red)}
-.chip-row{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;padding:10px 2px 2px}
 .chip-row::-webkit-scrollbar{display:none}
 .chip .n{opacity:.75;font-size:12px;margin-left:4px}
 .filter-row{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}
@@ -81,10 +81,10 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.2)}
 #search{flex:1;min-width:130px}
 
 /* ---------- map ---------- */
-.map-shell{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:var(--water1)}
-#map{display:block;width:100%;height:min(64vh,640px);min-height:380px;touch-action:none;cursor:grab}
+.map-shell{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:var(--water1);user-select:none;-webkit-user-select:none}
+#map{display:block;width:100%;height:min(64vh,640px);min-height:380px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #map:active{cursor:grabbing}
-.map-label{font-size:3.1px;font-weight:700;letter-spacing:.14em;fill:var(--muted);text-anchor:middle;pointer-events:none;text-transform:uppercase;opacity:.85}
+.map-label{font-size:3.1px;font-weight:700;letter-spacing:.14em;fill:var(--muted);text-anchor:middle;pointer-events:none;text-transform:uppercase;opacity:.9;paint-order:stroke;stroke:var(--water1);stroke-width:.6px;stroke-linejoin:round}
 .map-label.big{font-size:3.8px}
 .pin{cursor:pointer}
 .pin .halo{fill:transparent}
@@ -289,7 +289,7 @@ html.locked .wrap{visibility:hidden}
   <div class="chip-row" id="areaChips" role="group" aria-label="Areas"></div>
 
   <div class="map-shell">
-    <svg id="map" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="application" aria-label="Map of Leonida with discovery pins">
+    <svg id="map" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="application" aria-label="Map of Leonida with discovery pins">
       <defs>
         <linearGradient id="water" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" style="stop-color:var(--water2)"/>
@@ -351,11 +351,11 @@ html.locked .wrap{visibility:hidden}
         <!-- area labels -->
         <g>
           <text class="map-label" x="46" y="11.5">Mount Kalaga</text>
-          <text class="map-label" x="55" y="44.5">Ambrosia</text>
+          <text class="map-label" x="56" y="40.5">Ambrosia</text>
           <text class="map-label big" x="79" y="43">Vice City</text>
           <text class="map-label" x="24.5" y="35">Port Gellhorn</text>
           <text class="map-label" x="41" y="69.5">Grassrivers</text>
-          <text class="map-label" x="11" y="40">Kelly Co.</text>
+          <text class="map-label" x="13" y="40">Kelly Co.</text>
           <text class="map-label" x="47" y="93.5">Leonida Keys</text>
           <text class="map-label" x="72" y="97.5">Mariana County</text>
         </g>
@@ -682,15 +682,25 @@ function matches(item,ignoreArea){
 
 /* ---------- map view (pan / zoom) ---------- */
 var view={x:0,y:0,w:100};
+var viewAtFit=true;
 function mapAspect(){
   var r=$("map").getBoundingClientRect();
   return r.height>0?r.width/r.height:1;
 }
+/* Width at which the whole state (0..100 both axes) fits this aspect. */
+function fitWidth(){return Math.max(100,100*mapAspect())*1.08;}
+function fitView(){
+  var w=fitWidth(),h=w/mapAspect();
+  view={x:50-w/2,y:48-h/2,w:w};
+  viewAtFit=true;
+  applyView();
+}
 function clampView(){
-  view.w=Math.max(20,Math.min(118,view.w));
+  view.w=Math.max(20,Math.min(fitWidth()*1.12,view.w));
   var h=view.w/mapAspect();
-  view.x=Math.max(-18,Math.min(100-view.w+18,view.x));
-  view.y=Math.max(-14,Math.min(100-h+14,view.y));
+  var cx=(100-view.w)/2,cy=(100-h)/2;
+  view.x=Math.max(Math.min(-18,cx-12),Math.min(Math.max(100-view.w+18,cx+12),view.x));
+  view.y=Math.max(Math.min(-14,cy-12),Math.min(Math.max(100-h+14,cy+12),view.y));
 }
 function applyView(){
   clampView();
@@ -705,7 +715,8 @@ function zoomAt(cx,cy,factor){
   var r=$("map").getBoundingClientRect(),h=view.w/mapAspect();
   var mx=view.x+(cx-r.left)/r.width*view.w;
   var my=view.y+(cy-r.top)/r.height*h;
-  var nw=Math.max(20,Math.min(118,view.w*factor));
+  var nw=Math.max(20,Math.min(fitWidth()*1.12,view.w*factor));
+  viewAtFit=false;
   var nh=nw/mapAspect();
   view.x=mx-(cx-r.left)/r.width*nw;
   view.y=my-(cy-r.top)/r.height*nh;
@@ -715,10 +726,12 @@ function zoomAt(cx,cy,factor){
 var animId=null;
 function flyTo(bounds){
   var bw=bounds[2]-bounds[0],bh=bounds[3]-bounds[1];
-  var targetW=Math.max(bw,bh*mapAspect())*1.06;
+  var full=bounds[0]<=0&&bounds[1]<=0&&bounds[2]>=100&&bounds[3]>=100;
+  var targetW=full?fitWidth():Math.max(bw,bh*mapAspect())*1.06;
   var target={w:targetW,
               x:(bounds[0]+bounds[2])/2-targetW/2,
-              y:(bounds[1]+bounds[3])/2-(targetW/mapAspect())/2};
+              y:(full?48:(bounds[1]+bounds[3])/2)-(targetW/mapAspect())/2};
+  viewAtFit=full;
   var start={x:view.x,y:view.y,w:view.w},t0=performance.now();
   cancelAnimationFrame(animId);
   function step(t){
@@ -732,11 +745,25 @@ function flyTo(bounds){
   animId=requestAnimationFrame(step);
 }
 function initMapGestures(){
-  var svg=$("map"),pointers={},dragMoved=0,lastPinch=0,downAt=0;
+  var svg=$("map"),pointers={},dragDist=0,lastPinch=0,downAt=0;
+  var downSlug=null,downX=0,downY=0,captured=false;
+  var lastTapSlug=null,lastTapAt=0;
+  fitView();
+  function pinSlugOf(e){
+    var pin=e.target&&e.target.closest?e.target.closest(".pin"):null;
+    return pin?pin.getAttribute("data-slug"):null;
+  }
+  svg.addEventListener("dragstart",function(e){e.preventDefault();});
   svg.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    if(Object.keys(pointers).length===0){
+      /* Record the pin NOW: pointer capture retargets pointerup to the
+         svg, so e.target there is never the pin. */
+      downSlug=pinSlugOf(e);
+      downX=e.clientX;downY=e.clientY;
+      dragDist=0;downAt=Date.now();captured=false;
+    }
     pointers[e.pointerId]={x:e.clientX,y:e.clientY};
-    dragMoved=0;downAt=Date.now();
-    svg.setPointerCapture(e.pointerId);
   });
   svg.addEventListener("pointermove",function(e){
     var p=pointers[e.pointerId];
@@ -749,13 +776,18 @@ function initMapGestures(){
       if(lastPinch>0&&dist>0){
         zoomAt((a.x+b.x)/2,(a.y+b.y)/2,lastPinch/dist);
       }
-      lastPinch=dist;dragMoved=99;
+      lastPinch=dist;dragDist=999;
       return;
     }
     var dx=e.clientX-p.x,dy=e.clientY-p.y;
-    dragMoved+=Math.abs(dx)+Math.abs(dy);
     pointers[e.pointerId]={x:e.clientX,y:e.clientY};
-    if(dragMoved>4){
+    dragDist=Math.hypot(e.clientX-downX,e.clientY-downY);
+    if(dragDist>5){
+      if(!captured){
+        captured=true;
+        try{svg.setPointerCapture(e.pointerId);}catch(err){}
+      }
+      viewAtFit=false;
       var r=svg.getBoundingClientRect();
       view.x-=dx/r.width*view.w;
       view.y-=dy/r.height*(view.w/mapAspect());
@@ -763,17 +795,29 @@ function initMapGestures(){
     }
   });
   function endPointer(e){
-    var wasTap=dragMoved<=6&&Date.now()-downAt<600&&Object.keys(pointers).length===1;
+    var wasTap=dragDist<=8&&Date.now()-downAt<800&&
+               Object.keys(pointers).length===1;
+    var slug=downSlug||pinSlugOf(e);
     delete pointers[e.pointerId];
     if(Object.keys(pointers).length<2)lastPinch=0;
-    if(wasTap){
-      var pin=e.target.closest?e.target.closest(".pin"):null;
-      if(pin)openSheet(pin.getAttribute("data-slug"));
+    if(Object.keys(pointers).length===0)downSlug=null;
+    if(wasTap&&slug){
+      lastTapSlug=slug;lastTapAt=Date.now();
+      openSheet(slug);
     }
   }
   svg.addEventListener("pointerup",endPointer);
   svg.addEventListener("pointercancel",function(e){
     delete pointers[e.pointerId];lastPinch=0;
+    if(Object.keys(pointers).length===0)downSlug=null;
+  });
+  /* Fallback for any browser where the pointer tap path is swallowed. */
+  svg.addEventListener("click",function(e){
+    if(dragDist>8)return;
+    var slug=pinSlugOf(e);
+    if(!slug)return;
+    if(slug===lastTapSlug&&Date.now()-lastTapAt<500)return;
+    openSheet(slug);
   });
   svg.addEventListener("wheel",function(e){
     e.preventDefault();
@@ -789,7 +833,9 @@ function initMapGestures(){
     areaFilter="all";renderAreaChips();renderPins();renderList();
     flyTo([0,0,100,100]);
   });
-  window.addEventListener("resize",applyView);
+  window.addEventListener("resize",function(){
+    if(viewAtFit)fitView();else applyView();
+  });
 }
 
 /* ---------- rendering ---------- */
